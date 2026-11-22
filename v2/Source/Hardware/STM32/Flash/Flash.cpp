@@ -122,5 +122,4 @@ void Flash::disablePrefetch() {
 UInt32 Flash::getKbSize() {
 
 	return Reg32<FLASHSIZE_BASE + 0>::read();
-
 }

@@ -15,7 +15,9 @@ import Eos.Math;
 import Eos.Result;
 import Eos.Services.CanOpen.Dictionary;
 import Eos.Services.CanOpen.Protocol;
+import Eos.Services.CanOpen.NMTCommon;
 import Eos.Services.CanOpen.NMTMaster;
+import Eos.Services.CanOpen.NMTSlave;
 import Eos.Services.CanOpen.SDOCommon;
 import Eos.Services.CanOpen.SDOClient;
 import Eos.Services.CanOpen.SDOServer;
@@ -143,6 +145,7 @@ export namespace eos {
 			SDOServer::TransmitFrameEvent<CanOpenService> _sdoServer_transmitFrameEvent;
 			SDOServer::WriteRequestEvent<CanOpenService> _sdoServer_writeRequestEvent;
 			NMTMaster::TransmitFrameEvent<CanOpenService> _nmtMaster_transmitFrameEvent;
+			NMTSlave::CommandEvent<CanOpenService> _nmtSlave_commandEvent;
 			PDOProducer::TransmitFrameEvent<CanOpenService> _pdoProducer_transmitFrameEvent;
 			Timer::Event<CanOpenService> _timer_notificationEvent;
 			Timer _timer;
@@ -150,6 +153,7 @@ export namespace eos {
 			SDOClient _sdoClient;
 			SDOServer _sdoServer;
 			NMTMaster _nmtMaster;
+			NMTSlave _nmtSlave;
 			PDOProducer _pdoProducer;
 			NodeID const _nodeId;
 			NodeState _nodeState;
@@ -166,6 +170,7 @@ export namespace eos {
 			void sdoServer_transmitFrameEventHandler(SDOServer *sender, SDOServer::TransmitFrameEventArgs *args);
 			void sdoServer_writeRequestEventHandler(SDOServer *sender, SDOServer::WriteRequestEventArgs *args);
 			void nmtMaster_transmitFrameEventHandler(NMTMaster *sender, NMTMaster::TransmitFrameEventArgs *args);
+			void nmtSlave_commandEventHandler(NMTSlave *sender, NMTSlave::CommandEventArgs *args);
 			void pdoProducer_transmitFrameEventHandler(PDOProducer *sender, PDOProducer::TransmitFrameEventArgs *args);
 			void timer_notificationEventHandler(Timer *timer, Timer::EventArgs *args);
 
@@ -176,7 +181,7 @@ export namespace eos {
             void processMessage(const Message &message);
             void processMessage_Initialized();
 			void processMessage_FrameReceived(const FrameReceived &args);
-			void processMessage_FrameReceived_NMT(const FrameReceived &args);
+			//void processMessage_FrameReceived_NMT(const FrameReceived &args);
 			void processMessage_FrameReceived_Heartbeat(const FrameReceived &args);
 			void processMessage_FrameReceived_TPDO(const FrameReceived &args);
 			void processMessage_FrameReceived_SYNC(const FrameReceived &args);
@@ -309,13 +314,15 @@ CanOpenService::CanOpenService(
 	_sdoServer_transmitFrameEvent {*this, &CanOpenService::sdoServer_transmitFrameEventHandler},
 	_sdoServer_writeRequestEvent {*this, &CanOpenService::sdoServer_writeRequestEventHandler},
 	_nmtMaster_transmitFrameEvent {*this, &CanOpenService::nmtMaster_transmitFrameEventHandler},
+	_nmtSlave_commandEvent {*this, &CanOpenService::nmtSlave_commandEventHandler},
 	_pdoProducer_transmitFrameEvent {*this, &CanOpenService::pdoProducer_transmitFrameEventHandler},
 	_timer_notificationEvent {*this, &CanOpenService::timer_notificationEventHandler},
 	_timer {Timer::Mode::autoRestart, nullptr, _timer_notificationEvent},
 	_dictionary {dictionary},
 	_sdoClient {},
-	_sdoServer {_dictionary},
+	_sdoServer {nodeId, dictionary},
 	_nmtMaster {},
+	_nmtSlave {},
 	_pdoProducer {dictionary},
 	_nodeId {(UInt8)(nodeId & 0x7F)},
 	_nodeState {NodeState::initializing},
@@ -357,17 +364,9 @@ void CanOpenService::onExecute() {
 
 	// Inicia el servidor SDO
 	//
-	UInt32 sdoRxCobId;
-	if (!_dictionary->readU32(0x1200, 0x01, sdoRxCobId))
-		sdoRxCobId = CobID::baseSDO + _nodeId;
-
-	UInt32 sdoTxCobId;
-	if (!_dictionary->readU32(0x1200, 0x02, sdoTxCobId))
-		sdoTxCobId = CobID::baseSDOr + _nodeId;
-
 	_sdoServer.enableTransmitFrameEvent(_sdoServer_transmitFrameEvent);
 	_sdoServer.enableWriteRequestEvent(_sdoServer_writeRequestEvent);
-	_sdoServer.start(CobID::make(sdoRxCobId), CobID::make(sdoTxCobId));
+	_sdoServer.start();
 
 	// Inicia el client SDO.
 	//
@@ -381,6 +380,10 @@ void CanOpenService::onExecute() {
 	// Inicialitza el master NMT.
 	//
 	_nmtMaster.enableTransmitFrameEvent(_nmtMaster_transmitFrameEvent);
+
+	// Inicialitza l'esclau NMT.
+	//
+	_nmtSlave.enableCommandEvent(_nmtSlave_commandEvent);
 
 	// Genera el missatge 'initialized' i el porta a la cua
 	//
@@ -731,31 +734,8 @@ void CanOpenService::processMessage_EntryChanged(
 
 	// Si esta en modus operacional, comprova si cal generar TPDO's
 	//
-	if (_nodeState == NodeState::operational) {
-
+	if (_nodeState == NodeState::operational)
 		_pdoProducer.processChange(args.entryId);
-		/*
-		// Comprova les entrades 0x1800 per si hi ha TPDO asincrones
-		//
-		UInt8 tpdoMax = 4;
-		for (UInt8 tpdo = 0; tpdo < tpdoMax; tpdo++) {
-
-			// Verifica que la entrada, estigui mapejada en un TPDO
-			//
-			if (isMapped(tpdo, args.entryId)) {
-				UInt32 flags;
-				UInt8 transmissionType;
-
-				if (_dictionary->readU32(0x1800 + tpdo, 0x01, flags) &&
-					_dictionary->readU8(0x1800 + tpdo, 0x02, transmissionType)) {
-
-					if ((transmissionType == 254) && ((flags & (1 << 31)) == 0))
-						sendTPDO(tpdo);
-				}
-			}
-		}
-		*/
-	}
 }
 
 
@@ -794,52 +774,38 @@ void CanOpenService::processMessage_FrameReceived(
 
 	auto cobId = CobID::make(args.cobid);
 
-	if (cobId.isNMT()) {
-		processMessage_FrameReceived_NMT(args);
-		return;
-	}
+	if (cobId.isNMT())
+		_nmtSlave.processMasterRequest(reinterpret_cast<const NmtFrame*>(&args.data));
 
-	if (cobId.isSYNC()) {
+	else if (cobId.isSYNC())
 		processMessage_FrameReceived_SYNC(args);
-		return;
-	}
 
-	if (cobId.isTIME()) {
+	else if (cobId.isTIME())
 		processMessage_FrameReceived_TIME(args);
-		return;
-	}
 
-	if (cobId.isHeartbeat()) {
+	else if (cobId.isHeartbeat())
 		processMessage_FrameReceived_Heartbeat(args);
-		return;
-	}
 
-	if ((cobId.base() == CobID::baseRPDO1) ||
+	else if ((cobId.base() == CobID::baseRPDO1) ||
 	    (cobId.base() == CobID::baseRPDO2) ||
 	    (cobId.base() == CobID::baseRPDO3) ||
-	    (cobId.base() == CobID::baseRPDO4)) {
+	    (cobId.base() == CobID::baseRPDO4))
 		processMessage_FrameReceived_RPDO(args);
-		return;
-	}
 
-	if ((cobId.base() == CobID::baseTPDO1) ||
+	else if ((cobId.base() == CobID::baseTPDO1) ||
 	    (cobId.base() == CobID::baseTPDO2) ||
 	    (cobId.base() == CobID::baseTPDO3) ||
-	    (cobId.base() == CobID::baseTPDO4)) {
+	    (cobId.base() == CobID::baseTPDO4))
 	    processMessage_FrameReceived_TPDO(args);
-		return;
-	}
 
-	if (cobId.isSDO()) {
+	else if (cobId.isSDO()) {
 		if (_sdoServer.canProcessClientRequest(cobId))
 			_sdoServer.processClientRequest(reinterpret_cast<const SdoFrame*>(&args.data));
-		return;
 	}
 
-	if (cobId.isSDOr()) {
+	else if (cobId.isSDOr()) {
 		// if (_sdoClient.canProcessServerResponse(cobId))
 		_sdoClient.processServerResponse(reinterpret_cast<const SdoFrame*>(&args.data));
-		return;
 	}
 }
 
@@ -877,45 +843,6 @@ void CanOpenService::processMessage_FrameReceived_Heartbeat(
 		}
 
 	    onHeartbeatReceived(nodeId, nodeState);
-	}
-}
-
-
-/// ----------------------------------------------------------------------
-/// @brief    Procesa el missatge 'FrameReceived' NMT
-/// @param    args: Parametres del missatge
-///
-void CanOpenService::processMessage_FrameReceived_NMT(
-	const FrameReceived &args) {
-
-	auto comand = args.data[0];
-	auto nodeId = args.data[1];
-
-	if ((_nodeState == NodeState::preOperational) ||
-		(_nodeState == NodeState::operational) ||
-		(_nodeState == NodeState::stoped)) {
-
-		if ((nodeId == _nodeId) || (nodeId == 0)) {
-			switch (comand) {
-				case 0x01:
-					changeNodeState(NodeState::operational);
-					break;
-
-				case 0x02:
-					changeNodeState(NodeState::stoped);
-					break;
-
-				case 0x80:
-					changeNodeState(NodeState::preOperational);
-					break;
-
-				case 0x81:
-					break;
-
-				case 0x82:
-					break;
-			}
-		}
 	}
 }
 
@@ -1265,4 +1192,37 @@ void CanOpenService::nmtMaster_transmitFrameEventHandler(
 	NMTMaster::TransmitFrameEventArgs *args) {
 
 	postMessage_TransmitFrame(args->cobId, args->frame, args->frameSize, _messageQueueBlockTime);
+}
+
+
+void CanOpenService::nmtSlave_commandEventHandler(
+	NMTSlave *sender,
+	NMTSlave::CommandEventArgs *args) {
+
+	if ((_nodeState == NodeState::preOperational) ||
+		(_nodeState == NodeState::operational) ||
+		(_nodeState == NodeState::stoped)) {
+
+		if ((args->nodeId == _nodeId) || (args->nodeId == 0)) {
+			switch (args->command) {
+				case NmtCommand::start:
+					changeNodeState(NodeState::operational);
+					break;
+
+				case NmtCommand::stop:
+					changeNodeState(NodeState::stoped);
+					break;
+
+				case NmtCommand::enterPreOperational:
+					changeNodeState(NodeState::preOperational);
+					break;
+
+				case NmtCommand::resetNode:
+					break;
+
+				case NmtCommand::resetCommunication:
+					break;
+			}
+		}
+	}
 }

@@ -3,7 +3,6 @@ export module Eos.Services.CanOpen.SDOServer;
 import Eos.Events;
 import Eos.Services.CanOpen._Types;
 import Eos.Services.CanOpen.Dictionary;
-import Eos.Services.CanOpen.Protocol;
 import Eos.Services.CanOpen.SDOCommon;
 import Eos.Result;
 import Eos.Types;
@@ -41,31 +40,32 @@ export namespace eos {
 			template <typename Instance_> using WriteRequestEvent = WriteRequestEventRaiser::Event<Instance_>;
 
             enum class State {
-                stop,
-                wait,
-                downloadSegment,
-                downloadBlock,
-                uploadSegment,
-                uploadBlock
+                stoped,
+                waiting,
+                downloadingSegment,
+                downloadingBlock,
+                uploadingSegment,
+                uploadingBlock
             };
 
         private:
-            State _state;
+            NodeID const _nodeId;
             CanOpenDictionary * const _dictionary;
+            State _state;
             CobID _rxCobId;
             CobID _txCobId;
             TransmitFrameEventRaiser _transmitFrameEventRaiser;
             WriteRequestEventRaiser _writeRequestEventRaiser;
 
         private:
-            void transmitFrame(CobID cobId, const UInt8 *frame, UInt32 frameSize);
+            void transmitFrame(CobID cobId, const SdoFrame *frame);
             WriteRequestResult writeRequest(UInt16 index, UInt8 subIndex, UInt32 offset, const UInt8 *data, UInt32 dataSize);
 
             bool downloadInitiate(const SdoDownloadInitiateRequest *request);
             bool downloadSegment(const SdoDownloadSegmentRequest *request);
 
         public:
-            SDOServer(CanOpenDictionary *dictionary);
+            SDOServer(NodeID nodeId, CanOpenDictionary *dictionary);
 
             void enableTransmitFrameEvent(ITransmitFrameEvent &event) {
                 _transmitFrameEventRaiser.enable(event);
@@ -75,8 +75,8 @@ export namespace eos {
                 _writeRequestEventRaiser.enable(event);
             }
 
-            bool start(CobID rxCobId, CobID txCobId);
-            bool stop();
+            bool start();
+            bool stoped();
             State getState() const { return _state; }
 
             bool canProcessClientRequest(CobID cobId) const;
@@ -89,34 +89,42 @@ using namespace eos;
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Constructor
+/// @brief    Constructor.
+/// @param    nodeId: Identificador del node.
 /// @param    dictionat: El diccionari CanOpen
 ///
 SDOServer::SDOServer(
+    NodeID nodeId,
     CanOpenDictionary *dictionary):
 
-    _state {State::stop},
-    _dictionary {dictionary} {
+    _nodeId {nodeId},
+    _dictionary {dictionary},
+    _state {State::stoped} {
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Activa el servidor
-/// @param    rxCobId: El COBID Client --> Server
-/// @param    txCobId: el COBID Server --> Client
+/// @brief    Activa el servidor.
 /// @return   True si tot es correcte.
 ///
-bool SDOServer::start(
-    CobID rxCobId,
-    CobID txCobId) {
+bool SDOServer::start() {
 
-    if (_state == State::stop) {
-        _state = State::wait;
-        _rxCobId = rxCobId;
-        _txCobId = txCobId;
+    if (_state == State::stoped) {
+
+        UInt32 rxCobId;
+        if (!_dictionary->readU32(0x1200, 0x01, rxCobId))
+            rxCobId = CobID::baseSDO + _nodeId;
+
+        UInt32 txCobId;
+        if (!_dictionary->readU32(0x1200, 0x02, txCobId))
+            txCobId = CobID::baseSDOr + _nodeId;
+
+        _rxCobId = CobID::make(rxCobId & 0x7FF);
+        _txCobId = CobID::make(txCobId & 0x7FF);
+        _state = State::waiting;
     }
 
-    return _state == State::wait;
+    return _state == State::waiting;
 }
 
 
@@ -124,12 +132,12 @@ bool SDOServer::start(
 /// @brief    Desactiva el servidor
 /// @return   True si tot es correcte.
 ///
-bool SDOServer::stop() {
+bool SDOServer::stoped() {
 
-    if (_state == State::wait)
-        _state = State::stop;
+    if (_state == State::waiting)
+        _state = State::stoped;
 
-    return _state == State::stop;
+    return _state == State::stoped;
 }
 
 
@@ -141,7 +149,7 @@ bool SDOServer::stop() {
 bool SDOServer::canProcessClientRequest(
     CobID cobId) const {
 
-    return (cobId == _rxCobId) && (_state != State::stop);
+    return (cobId == _rxCobId) && (_state != State::stoped);
 }
 
 
@@ -154,14 +162,21 @@ bool SDOServer::canProcessClientRequest(
 bool SDOServer::processClientRequest(
     const SdoFrame *frame) {
 
-    if (_state != State::stop) {
-        switch (frame->requestHeader.ccs) {
-            case SdoCCS::initiateDownload:
-                return downloadInitiate(&frame->downloadInitiateRequest);
+    switch (_state) {
+        case State::waiting:
+            switch (frame->requestHeader.ccs) {
+                case SdoCCS::initiateDownload:
+                    return downloadInitiate(&frame->downloadInitiateRequest);
+            }
+            break;
 
-            case SdoCCS::downloadSegment:
-                return downloadSegment(&frame->downloadSegmentRequest);
-        }
+        case State::downloadingSegment:
+            switch (frame->requestHeader.ccs) {
+                case SdoCCS::downloadSegment:
+                    return downloadSegment(&frame->downloadSegmentRequest);
+            }
+            break;
+
     }
 
     return false;
@@ -210,6 +225,7 @@ bool SDOServer::downloadInitiate(
             //
             else {
 
+              //  _state = State::downloadingSegment;
             }
         }
     }
@@ -233,14 +249,7 @@ bool SDOServer::downloadInitiate(
         response.reserved[3] = (ec >> 24) & 0xFF;
     }
 
-    UInt32 cobid;
-    if (!_dictionary->readU32(0x1200, 0x02, cobid))
-        return false;
-
-    transmitFrame(
-        _txCobId,
-        reinterpret_cast<const UInt8*>(&response),
-        sizeof(response));
+    transmitFrame(_txCobId, reinterpret_cast<const SdoFrame*>(&response));
 
     return true;
 }
@@ -289,19 +298,17 @@ SDOServer::WriteRequestResult SDOServer::writeRequest(
 /// ---------------------------------------------------------------------------
 /// @brief    Transmet una trama.
 /// @param    cobId: El COBID.
-/// @param    frame: Les dades.
-/// @param    frameSize: El tamany de les dades en bytes.
+/// @param    frame: La trama.
 ///
 void SDOServer::transmitFrame(
     CobID cobId,
-    const UInt8 *frame,
-    UInt32 frameSize) {
+    const SdoFrame *frame) {
 
     if (_transmitFrameEventRaiser) {
         TransmitFrameEventArgs args = {
             .cobId {cobId},
-            .frame {frame},
-            .frameSize {frameSize}
+            .frame {reinterpret_cast<const UInt8*>(frame)},
+            .frameSize {sizeof(SdoFrame)}
         };
         _transmitFrameEventRaiser(this, &args);
     }

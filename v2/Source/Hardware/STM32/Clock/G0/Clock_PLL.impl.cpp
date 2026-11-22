@@ -5,21 +5,21 @@ module;
 
 module Eos.Hardware.Clock;
 
-
 import Eos.Bits;
 
 
 using namespace eos;
-using namespace eos::hardware::clock;
+using namespace eos::hardware::clock::internal;
 
 
 static_assert(platformCheck("STM32G0B1xx"));
 
 
+
 /// ---------------------------------------------------------------------------
 /// @brief    Activa el PLL
 ///
-void Clock::enablePLL() {
+void Clock_PLL<hidden::PLLType::g0>::enablePLL() {
 
 	Bits::set(RCC->CR, RCC_CR_PLLON);
 	while (!Bits::isSet(RCC->CR, RCC_CR_PLLRDY))
@@ -30,15 +30,16 @@ void Clock::enablePLL() {
 /// ---------------------------------------------------------------------------
 /// @brief    Desactiva el PLL
 ///
-void Clock::disablePLL() {
+void Clock_PLL<hidden::PLLType::g0>::disablePLL() {
 
 	Bits::clear(RCC->CR, RCC_CR_PLLON);
 	while (Bits::isSet(RCC->CR, RCC_CR_PLLRDY))
 		continue;
 
-	Bits::clear(RCC->PLLCFGR,
-			RCC_PLLCFGR_PLLPEN | RCC_PLLCFGR_PLLQEN |
-			RCC_PLLCFGR_PLLREN | RCC_PLLCFGR_PLLSRC);
+	Bits::clear(
+		RCC->PLLCFGR,
+		RCC_PLLCFGR_PLLPEN | RCC_PLLCFGR_PLLQEN |
+		RCC_PLLCFGR_PLLREN | RCC_PLLCFGR_PLLSRC);
 }
 
 
@@ -46,7 +47,7 @@ void Clock::disablePLL() {
 /// @brief    Comprova si el PLL esta actiu.
 /// \return   True si esta actiu, false en cas contrari.
 ///
-bool Clock::isPLLEnabled() {
+bool Clock_PLL<hidden::PLLType::g0>::isPLLEnabled() {
 
     return (Bits::isSet(RCC->CR, RCC_CR_PLLON) &&
     		Bits::isSet(RCC->CR, RCC_CR_PLLRDY));
@@ -63,13 +64,13 @@ bool Clock::isPLLEnabled() {
 /// \param    divR: Factor de divisio de la sortida R
 /// \return   True si tot es correcte, false en cas contrari.
 ///
-bool Clock::configurePLL(
-		PLLsource source,
-		UInt32 multiplier,
-		UInt32 divider,
-		PLLPdivider divP,
-		PLLQdivider divQ,
-		PLLRdivider divR) {
+bool Clock_PLL<hidden::PLLType::g0>::configurePLL(
+	PLLsource source,
+	UInt32 multiplier,
+	UInt32 divider,
+	PLLPdivider divP,
+	PLLQdivider divQ,
+	PLLRdivider divR) {
 
 	if (divider < 1 || divider > 8 || multiplier < 8 || multiplier > 86)
 		return false;
@@ -82,13 +83,13 @@ bool Clock::configurePLL(
     Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLSRC | RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN);
 	switch (source) {
 		case PLLsource::hsi16:
-            if (!isHSI16Enabled())
+			if (!Bits::isSet(RCC->CR, RCC_CR_HSION))
                 return false;
             Bits::set(PLLCFGR, RCC_PLLCFGR_PLLSRC_HSI);
 			break;
 
 		case PLLsource::hse:
-			if (!isHSEEnabled())
+    		if (!Bits::isSet(RCC->CR, RCC_CR_HSERDY))
 				return false;
 			Bits::set(PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
 			break;

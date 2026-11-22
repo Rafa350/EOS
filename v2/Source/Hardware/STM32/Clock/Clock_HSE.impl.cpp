@@ -5,7 +5,6 @@ module;
 
 module Eos.Hardware.Clock;
 
-
 import Eos.Bits;
 
 
@@ -48,5 +47,5 @@ void Clock::disableHSE() {
 ///
 bool Clock::isHSEEnabled() {
 
-    return (RCC->CR & RCC_CR_HSERDY) != 0;
+    return Bits::isSet(RCC->CR, RCC_CR_HSERDY);
 }

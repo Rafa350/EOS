@@ -48,6 +48,15 @@ namespace eos::hardware::clock::internal {
         using PLLSource_F7xx = PLLSource_Type2;
 
 
+        // Tipos de orcilador HSI
+        //
+        enum class HSIType {g0, f4};
+
+        // Tipus de PLL
+        //
+        enum class PLLType {g0, f4, f7};
+
+
         // Traits depenents de la plataforma
         //
         template <PlatformID platformId_>
@@ -59,6 +68,8 @@ namespace eos::hardware::clock::internal {
                 static constexpr bool has_HSI   = true;
                 static constexpr bool has_HSI16 = false;
                 static constexpr bool has_HSI48 = false;
+                static constexpr PLLType pll = PLLType::f4;
+                static constexpr HSIType hsi = HSIType::f4;
 
             public:
                 using ClockID           = ClockID_F4xx;
@@ -72,6 +83,8 @@ namespace eos::hardware::clock::internal {
                 static constexpr bool has_HSI   = false;
                 static constexpr bool has_HSI16 = true;
                 static constexpr bool has_HSI48 = true;
+                static constexpr PLLType pll = PLLType::g0;
+                static constexpr HSIType hsi = HSIType::g0;
 
             public:
                 using ClockID           = ClockID_G0Bx;
@@ -83,7 +96,7 @@ namespace eos::hardware::clock::internal {
     using PlatformTraits = hidden::PlatformTraits<Platform::id>;
 
 
-    // -------------------
+    // -----------------
     // Interface per HSI
     //
     template <bool use>
@@ -98,6 +111,7 @@ namespace eos::hardware::clock::internal {
             static void disableHSI();
             [[nodiscard]] static bool isHSIEnabled();
     };
+
 
     // -------------------
     // Interface per HSI16
@@ -115,6 +129,7 @@ namespace eos::hardware::clock::internal {
             [[nodiscard]] static bool isHSI16Enabled();
     };
 
+
     // -------------------
     // Interface per HSI48
     //
@@ -130,27 +145,20 @@ namespace eos::hardware::clock::internal {
             static void disableHSI48();
             [[nodiscard]] static bool isHSI48Enabled();
     };
-}
 
 
-export namespace eos::hardware::clock {
+    // ------------------
+    // Interficie per PLL
+    //
+    template <hidden::PLLType pll>
+    class Clock_PLL: private StaticClass<Clock_PLL<pll>> {
+        // Buida per defecte.
+    };
 
-    class Clock:
-        private StaticClass<Clock>,
-        public internal::Clock_HSI<internal::PlatformTraits::has_HSI>,
-        public internal::Clock_HSI16<internal::PlatformTraits::has_HSI16>,
-        public internal::Clock_HSI48<internal::PlatformTraits::has_HSI48> {
-
+    template<>
+    class Clock_PLL<hidden::PLLType::g0>: private StaticClass<Clock_PLL<hidden::PLLType::g0>> {
         public:
-            using ClockID = internal::PlatformTraits::ClockID;
-            using SystemClockSource = internal::PlatformTraits::SystemClockSource;
-            using PLLsource = internal::PlatformTraits::PLLSource;
-            using FlashLatency = flash::Flash::Latency;
-
-            enum class HSEBypass {
-                disabled,
-                enabled
-            };
+            using PLLsource = PlatformTraits::PLLSource;
 
             enum class PLLPdivider {
                 div2, div3, div4, div5, div6, div7, div8, div9,
@@ -171,6 +179,35 @@ export namespace eos::hardware::clock {
                 div2, div3, div4, div5, div6, div7, div8,
                 disabled,
                 div1 = disabled
+            };
+
+        public:
+            static void enablePLL();
+            static void disablePLL();
+            [[nodiscard]] static bool isPLLEnabled();
+            static bool configurePLL(PLLsource source, UInt32 multiplier, UInt32 divider,
+                    PLLPdivider divP, PLLQdivider divQ, PLLRdivider divR);
+    };
+}
+
+
+export namespace eos::hardware::clock {
+
+    class Clock:
+        private StaticClass<Clock>,
+        public internal::Clock_HSI<internal::PlatformTraits::has_HSI>,
+        public internal::Clock_HSI16<internal::PlatformTraits::has_HSI16>,
+        public internal::Clock_HSI48<internal::PlatformTraits::has_HSI48>,
+        public internal::Clock_PLL<internal::PlatformTraits::pll> {
+
+        public:
+            using ClockID = internal::PlatformTraits::ClockID;
+            using SystemClockSource = internal::PlatformTraits::SystemClockSource;
+            using FlashLatency = flash::Flash::Latency;
+
+            enum class HSEBypass {
+                disabled,
+                enabled
             };
 
             enum class AHBPrescaler {
@@ -200,14 +237,6 @@ export namespace eos::hardware::clock {
             static void enableLSI();
             static void disableLSI();
             [[nodiscard]] static bool isLSIEnabled();
-
-            // Control del PLL
-            //
-            static void enablePLL();
-            static void disablePLL();
-            [[nodiscard]] static bool isPLLEnabled();
-            static bool configurePLL(PLLsource source, UInt32 multiplier, UInt32 divider,
-                    PLLPdivider divP, PLLQdivider divQ, PLLRdivider divR);
 
             // Configuracio dels rellotges del sistema
             //

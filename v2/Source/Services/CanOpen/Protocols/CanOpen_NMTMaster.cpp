@@ -2,6 +2,7 @@ export module Eos.Services.CanOpen.NMTMaster;
 
 import Eos.Events;
 import Eos.Services.CanOpen._Types;
+import Eos.Services.CanOpen.NMTCommon;
 import Eos.Types;
 
 
@@ -22,7 +23,7 @@ export namespace eos {
             TransmitFrameEventRaiser _transmitFrameEventRaiser;
 
         private:
-            void transmitFrame(CobID cobId, const UInt8 *frame, UInt32 frameSize);
+            void transmitFrame(CobID cobId, const NmtFrame *frame);
 
         public:
             NMTMaster();
@@ -60,11 +61,12 @@ void NMTMaster::start(
 
 	// Emet la comanda NMT 'Start'
 	//
-	UInt8 frame[2];
-	frame[0] = 0x01;
-	frame[1] = remoteId;
+	NmtFrame frame = {
+		.command {NmtCommand::start},
+		.nodeId {remoteId}
+	};
 
-    transmitFrame(CobID::makeNMT(), frame, sizeof(frame));
+    transmitFrame(CobID::makeNMT(), &frame);
 }
 
 
@@ -77,11 +79,12 @@ void NMTMaster::stop(
 
 	// Emet la comanda NMT 'Stop'
 	//
-	UInt8 frame[2];
-	frame[0] = 0x02;
-	frame[1] = remoteId;
+	NmtFrame frame = {
+		.command {NmtCommand::stop},
+		.nodeId {remoteId}
+	};
 
-    transmitFrame(CobID::makeNMT(), frame, sizeof(frame));
+    transmitFrame(CobID::makeNMT(), &frame);
 }
 
 
@@ -94,11 +97,12 @@ void NMTMaster::enterPreOperational(
 
 	// Emet la comanda NMT 'Enter Pre-Operational'
 	//
-	UInt8 frame[2];
-	frame[0] = 0x80;
-	frame[1] = remoteId;
+	NmtFrame frame = {
+		.command {NmtCommand::enterPreOperational},
+		.nodeId {remoteId}
+	};
 
-    transmitFrame(CobID::makeNMT(), frame, sizeof(frame));
+    transmitFrame(CobID::makeNMT(), &frame);
 }
 
 
@@ -111,11 +115,12 @@ void NMTMaster::resetNode(
 
 	// Emet la comanda NMT 'Reset Node'
 	//
-	UInt8 frame[2];
-	frame[0] = 0x81;
-	frame[1] = remoteId;
+	NmtFrame frame = {
+		.command {NmtCommand::resetNode},
+		.nodeId {remoteId}
+	};
 
-    transmitFrame(CobID::makeNMT(), frame, sizeof(frame));
+    transmitFrame(CobID::makeNMT(), &frame);
 }
 
 
@@ -128,11 +133,12 @@ void NMTMaster::resetCommunication(
 
 	// Emet la comanda NMT 'Reset Comunication'
 	//
-	UInt8 frame[2];
-	frame[0] = 0x82;
-	frame[1] = remoteId;
+	NmtFrame frame = {
+		.command {NmtCommand::resetCommunication},
+		.nodeId {remoteId}
+	};
 
-    transmitFrame(CobID::makeNMT(), frame, sizeof(frame));
+    transmitFrame(CobID::makeNMT(), &frame);
 }
 
 
@@ -140,18 +146,16 @@ void NMTMaster::resetCommunication(
 /// @brief    Transmet una trama.
 /// @param    cobId: El COBID.
 /// @param    frame: Les dades.
-/// @param    frameSize: El tamany de les dades en bytes.
 ///
 void NMTMaster::transmitFrame(
     CobID cobId,
-    const UInt8 *frame,
-    UInt32 frameSize) {
+    const NmtFrame *frame) {
 
 	if (_transmitFrameEventRaiser) {
 		TransmitFrameEventArgs args = {
 			.cobId {cobId},
-			.frame {frame},
-			.frameSize {frameSize}
+			.frame {reinterpret_cast<const UInt8 *>(frame)},
+			.frameSize {sizeof(NmtFrame)}
 		};
 		_transmitFrameEventRaiser(this, &args);
 	}

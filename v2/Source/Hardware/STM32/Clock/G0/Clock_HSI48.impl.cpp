@@ -5,6 +5,8 @@ module;
 
 module Eos.Hardware.Clock;
 
+import Eos.Bits;
+
 
 using namespace eos;
 using namespace eos::hardware::clock::internal;
@@ -18,6 +20,9 @@ static_assert(platformCheck("STM32G0B1xx"));
 ///
 void Clock_HSI48<true>::enableHSI48() {
 
+    Bits::set(RCC->CR, RCC_CR_HSI48ON);
+	while (!isHSI48Enabled())
+		continue;
 }
 
 
@@ -26,6 +31,9 @@ void Clock_HSI48<true>::enableHSI48() {
 ///
 void Clock_HSI48<true>::disableHSI48() {
 
+	Bits::clear(RCC->CR, RCC_CR_HSI48ON);
+	while (isHSI48Enabled())
+		continue;
 }
 
 
@@ -35,5 +43,5 @@ void Clock_HSI48<true>::disableHSI48() {
 ///
 bool Clock_HSI48<true>::isHSI48Enabled() {
 
-    return false;
+	return Bits::isSet(RCC->CR, RCC_CR_HSI48ON);
 }

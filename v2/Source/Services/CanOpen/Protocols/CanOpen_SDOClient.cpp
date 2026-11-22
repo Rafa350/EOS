@@ -1,6 +1,7 @@
 module;
 
 #include <cstring>
+#include <type_traits>
 
 
 export module Eos.Services.CanOpen.SDOClient;
@@ -40,12 +41,12 @@ export namespace eos {
         private:
             enum class State {
                 idle,
-                uploadExpedited,
-                uploadSegment,
-                uploadBlock,
-                downloadExpedited,
-                downloadSegment,
-                downloadBlock
+                uploadingExpedited,
+                uploadingSegment,
+                uploadingBlock,
+                downloadingExpedited,
+                downloadingSegment,
+                downloadingBlock
             };
 
             struct TxContext {
@@ -79,12 +80,12 @@ export namespace eos {
             }
 
             template <typename T_>
-                requires (sizeof(T_) >= 1 && sizeof(T_) <= 4)
+                requires (sizeof(T_) <= 4) && (std::is_trivially_copyable_v<T_> == true)
                 StdResult download(CobID cobId, UInt16 index, UInt8 subIndex, T_ data);
             StdResult download(CobID cobId, UInt16 index, UInt8 subIndex, const UInt8 *data, UInt32 dataLength);
 
             template <typename T_>
-                requires (sizeof(T_) >= 1 && sizeof(T_) <= 4)
+                requires (sizeof(T_) <= 4) && (std::is_trivially_copyable_v<T_> == true)
                 StdResult upload(CobID cobId, UInt16 index, UInt8 subIndex, T_ &data);
             StdResult upload(CobID cobId, UInt16 index, UInt8 subIndex, const UInt8 *data, UInt32 dataLength);
 
@@ -118,12 +119,14 @@ SDOClient::SDOClient() :
 /// @return   El resultat de l'operacio.
 ///
 template <typename T_>
-requires (sizeof(T_) >= 1 && sizeof(T_) <= 4)
+requires (sizeof(T_) <= 4) && (std::is_trivially_copyable_v<T_> == true)
 StdResult SDOClient::download(
     CobID cobId,
     UInt16 index,
     UInt8 subIndex,
     T_ data) {
+
+    static_assert(std::is_trivially_copyable_v<T_> == true);
 
     if (_state != State::idle)
         return StdErrorCode::busy;
@@ -142,7 +145,7 @@ StdResult SDOClient::download(
         cobId,
         reinterpret_cast<const SdoFrame*>(&request));
 
-    _state = State::downloadExpedited;
+    _state = State::downloadingExpedited;
 
     return StdErrorCode::ok;
 }
@@ -189,7 +192,7 @@ StdResult SDOClient::download(
 
         transmitFrame(cobId, reinterpret_cast<const SdoFrame*>(&request));
 
-        _state = State::downloadExpedited;
+        _state = State::downloadingExpedited;
     }
 
     // En cas contrari utilitza la transmissio segmentada
@@ -207,7 +210,7 @@ StdResult SDOClient::download(
         transmitFrame(cobId, reinterpret_cast<const SdoFrame*>(&request));
 
         _txContext.toggle = false;
-        _state = State::downloadSegment;
+        _state = State::downloadingSegment;
     }
 
     return StdErrorCode::ok;
@@ -223,7 +226,7 @@ StdResult SDOClient::download(
 /// @return   El resultat de l'operacio.
 ///
 template <typename T_>
-requires (sizeof(T_) >= 1 && sizeof(T_) <= 4)
+requires (sizeof(T_) <= 4) && (std::is_trivially_copyable_v<T_> == true)
 StdResult SDOClient::upload(
     CobID cobId,
     UInt16 index,
@@ -286,25 +289,25 @@ SDOClientResult SDOClient::processServerResponse(
     const SdoFrame *response) {
 
     switch (_state) {
-        case State::downloadExpedited:
+        case State::downloadingExpedited:
             return downloadExpeditedResponse(reinterpret_cast<const SdoDownloadInitiateResponse*>(response));
 
-        case State::downloadSegment:
+        case State::downloadingSegment:
             return downloadSegmentResponse(reinterpret_cast<const SdoDownloadSegmentResponse*>(response));
 /*
-        case State::downloadBlock:
+        case State::downloadingBlock:
             downloadNextBlockResponse();
             return SDOClientErrorCode::error;
 
-        case State::uploadExpedited:
+        case State::uploadingExpedited:
             uploadExpeditedResponse();
             return SDOClientErrorCode::error;
 
-        case State::uploadSegment:
+        case State::uploadingSegment:
             uploadSegmentResponse();
             return SDOClientErrorCode::error;
 
-        case State::uploadBlock:
+        case State::uploadingBlock:
             uploadBlockResponse();
             return SDOClientErrorCode::error;
 */

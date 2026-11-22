@@ -5,16 +5,14 @@ module;
 
 module Eos.Hardware.Clock;
 
-
 import Eos.Bits;
-import Eos.Platform;
 
 
 using namespace eos;
 using namespace eos::hardware::clock::internal;
 
 
-static_assert(platformCheck("STM32G0B1xx"));
+static_assert(platformCheck("STM32G0xxxx"));
 
 
 

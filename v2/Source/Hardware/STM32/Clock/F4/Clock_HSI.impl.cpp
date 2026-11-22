@@ -5,9 +5,7 @@ module;
 
 module Eos.Hardware.Clock;
 
-
 import Eos.Bits;
-import Eos.Platform;
 
 
 using namespace eos;
