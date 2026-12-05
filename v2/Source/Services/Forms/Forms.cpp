@@ -20,7 +20,7 @@ export namespace eos {
 
 
     using VisualList = IntrusiveForwardList<Visual, 0>;
-    using VisualListNode = IntrusiveForwardListNode<Visual, 0>;
+    using VisualListItem = IntrusiveForwardListItem<Visual, 0>;
 
 
     enum class FormMessageID {
@@ -97,7 +97,7 @@ export namespace eos {
     };
 
 
-    class Visual: public VisualListNode, public PropertyObserver {
+    class Visual: public VisualListItem, public PropertyObserver {
     	private:
     		Point _position;
     		Size _size;

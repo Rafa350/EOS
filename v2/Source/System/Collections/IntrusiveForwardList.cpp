@@ -1,34 +1,27 @@
-module;
-
-
-#include "eos.h"
-
-
 export module Eos.System.Collections.IntrusiveForwardList;
-
 
 import Eos.Concepts;
 
 
-namespace eos {
+export namespace eos {
 
-    export template <IsClass T_, int tag_>
+    template <IsClass T_, unsigned tag_>
     class IntrusiveForwardList;
 
-    export template <IsClass T_, int tag_>
+    template <IsClass T_, unsigned tag_>
     class IntrusiveForwardListIterator;
 
-    export template <IsClass T_, int tag_>
-    class IntrusiveForwardListNode {
+    template <IsClass T_, unsigned tag_>
+    class IntrusiveForwardListItem {
         public:
-            using NodeType = IntrusiveForwardListNode<T_, tag_>;
-            using NodePtr = NodeType*;
+            using ValueType = T_;
+            using ValuePtr = ValueType*;
 
         private:
-            NodePtr _next;
+            ValuePtr _next;
 
         public:
-            IntrusiveForwardListNode() :
+            IntrusiveForwardListItem() :
                 _next {nullptr} {
             }
 
@@ -37,61 +30,56 @@ namespace eos {
     };
 
 
-    export template <IsClass T_, int tag_>
+    template <IsClass T_, unsigned tag_>
     class IntrusiveForwardListIterator final {
         public:
             using ValueType = T_;
             using ValuePtr = ValueType*;
             using ValueRef = ValueType&;
-            using NodeType = IntrusiveForwardListNode<T_, tag_>;
-            using NodePtr = NodeType*;
 
         private:
-            NodePtr _node;
+            ValuePtr _item;
 
         public:
-            IntrusiveForwardListIterator(NodePtr node) :
-                _node {node} {
+            IntrusiveForwardListIterator(ValuePtr item) :
+                _item {item} {
             }
 
             IntrusiveForwardListIterator& operator ++ () {
-                _node = _node->_next;
+                _item = _item->_next;
                 return *this;
             }
 
             IntrusiveForwardListIterator operator ++ (int) {
-                IntrusiveForwardListIterator iterator(_node);
-                _node = _node->_next;
+                IntrusiveForwardListIterator iterator(_item);
+                _item = _item->_next;
                 return iterator;
             }
 
             ValuePtr operator *() const {
-                return static_cast<ValuePtr>(_node);
+                return _item;
             }
 
         friend bool operator == (const IntrusiveForwardListIterator &a, const IntrusiveForwardListIterator &b) {
-                return a._node == b._node;
+                return a._item == b._item;
         }
 
         friend bool operator != (const IntrusiveForwardListIterator &a, const IntrusiveForwardListIterator &b) {
-            return a._node != b._node;
+            return a._item != b._item;
         }
     };
 
 
-    export template <IsClass T_, int tag_>
+    template <IsClass T_, unsigned tag_>
     class IntrusiveForwardList final {
         public:
             using ValueType = T_;
             using ValuePtr = ValueType*;
-            using ValueRef = ValueType&;
-            using NodeType = IntrusiveForwardListNode<T_, tag_>;
-            using NodePtr = NodeType*;
             using Iterator = IntrusiveForwardListIterator<T_, tag_>;
             using CIterator = const IntrusiveForwardListIterator<T_, tag_>;
 
         private:
-            NodePtr _first;
+            ValuePtr _first;
 
         public:
             IntrusiveForwardList();
@@ -99,25 +87,22 @@ namespace eos {
 
             IntrusiveForwardList& operator = (const IntrusiveForwardList &other) = delete;
 
-            void addFront(NodePtr element);
-            void addAfter(NodePtr afterElement, NodePtr element);
+            void addFirst(ValuePtr item);
+            void addAfter(ValuePtr afterElement, ValuePtr item);
 
             void clear();
-            void removeFront();
-            void remove(NodePtr element);
+            void removeFirst();
+            void remove(ValuePtr item);
 
-            [[nodiscard]] ValuePtr getFirst() const;
-            [[nodiscard]] ValuePtr getNext(NodePtr element) const;
+            [[nodiscard]] ValuePtr first() const;
+            [[nodiscard]] ValuePtr next(ValuePtr item) const;
 
             [[nodiscard]] bool isEmpty() const;
 
-            void pushFront(NodePtr element) { addFront(element); }
-            void popFront() { removeFront(); }
-
-            bool contains(NodePtr element) const {
+            bool contains(ValuePtr item) const {
                 auto n = _first;
                 while (n != nullptr) {
-                    if (n == element)
+                    if (n == item)
                         return true;
                     n = n->_next;
                 }
@@ -143,89 +128,92 @@ namespace eos {
 }
 
 
+using namespace eos;
+
+
 /// ---------------------------------------------------------------------------
 /// @brief    Constructor per defecte.
-/// @tparam   T_: El tipus de l'element.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
 ///
-template <eos::IsClass T_, int tag_>
-eos::IntrusiveForwardList<T_, tag_>::IntrusiveForwardList() :
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::IntrusiveForwardList() :
     _first {nullptr} {
 }
 
 
 /// ---------------------------------------------------------------------------
 /// @brief    Buida la llista.
-/// @tparam   T_: El tipus de l'element.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
 ///
-template <eos::IsClass T_, int tag_>
-void eos::IntrusiveForwardList<T_, tag_>::clear() {
+template <IsClass T_, unsigned tag_>
+void IntrusiveForwardList<T_, tag_>::clear() {
 
     while (!isEmpty())
-        removeFront();
+        removeFirst();
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Afegeix un element al principi de la llista.
-/// @tparam   T_: El tipus de l'element.
+/// @brief    Afegeix un item al principi de la llista.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
-/// @param    element: L'element a afeigir.
+/// @param    item: L'item a afeigir.
 ///
-template <eos::IsClass T_, int tag_>
-void eos::IntrusiveForwardList<T_, tag_>::addFront(
-    NodePtr element) {
+template <IsClass T_, unsigned tag_>
+void IntrusiveForwardList<T_, tag_>::addFirst(
+    ValuePtr item) {
 
-    element->_next = _first;
-    _first = element;
+    item->_next = _first;
+    _first = item;
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Afegeix un element despres de l'element especificat.
-/// @tparam   T_: El tipus de l'element.
+/// @brief    Afegeix un item despres de l'item especificat.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
-/// @param    afterEElement: L'element s'afegirar despres d'aquest.
-/// @param    element: L'element a afeigir.
+/// @param    afterEElement: L'item s'afegirar despres d'aquest.
+/// @param    item: L'item a afeigir.
 ///
-template <eos::IsClass T_, int tag_>
-void eos::IntrusiveForwardList<T_, tag_>::addAfter(
-    NodePtr afterElement,
-    NodePtr element) {
+template <IsClass T_, unsigned tag_>
+void IntrusiveForwardList<T_, tag_>::addAfter(
+    ValuePtr afterElement,
+    ValuePtr item) {
 
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Elimina el primer element de la llista.
-/// @tparam   T_: El tipus de l'element.
+/// @brief    Elimina el primer item de la llista.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
 ///
-template <eos::IsClass T_, int tag_>
-void eos::IntrusiveForwardList<T_, tag_>::removeFront() {
+template <IsClass T_, unsigned tag_>
+void IntrusiveForwardList<T_, tag_>::removeFirst() {
 
     if (_first != nullptr) {
-        auto e = _first;
+        auto item = _first;
         _first = _first->_next;
-        e->_next = nullptr;
+        item->_next = nullptr;
     }
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Elimina un element de la llista.
-/// @tparam   T_: El tipus de l'element.
+/// @brief    Elimina un item de la llista.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
-/// @param    element: L'element a eliminar.
+/// @param    item: L'item a eliminar.
 ///
-template <eos::IsClass T_, int tag_>
-void eos::IntrusiveForwardList<T_, tag_>::remove(
-    NodePtr element) {
+template <IsClass T_, unsigned tag_>
+void IntrusiveForwardList<T_, tag_>::remove(
+    ValuePtr item) {
 
-    NodePtr p = nullptr;
+    ValuePtr p = nullptr;
     for (auto n = _first; n != nullptr; n = n->_next) {
-        if (n == element) {
+        if (n == item) {
             if (p == nullptr)
                 _first = n->_next;
             else
@@ -239,43 +227,43 @@ void eos::IntrusiveForwardList<T_, tag_>::remove(
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Obte el primer element de la llista.
-/// @tparam   T_: El tipus de l'element.
+/// @brief    Obte el primer item de la llista.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
-/// @return   El element posterior.
+/// @return   El item posterior.
 ///
-template <eos::IsClass T_, int tag_>
-eos::IntrusiveForwardList<T_, tag_>::ValuePtr
-        eos::IntrusiveForwardList<T_, tag_>::getFirst() const {
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::ValuePtr
+        IntrusiveForwardList<T_, tag_>::first() const {
 
-    return static_cast<ValuePtr>(_first);
+    return _first;
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Obte l'element posterior al especificat.
-/// @tparam   T_: El tipus de l'element.
+/// @brief    Obte l'item posterior al especificat.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
-/// @param    element: L'element
-/// @return   El element posterior.
+/// @param    item: L'item
+/// @return   El item posterior.
 ///
-template <eos::IsClass T_, int tag_>
-eos::IntrusiveForwardList<T_, tag_>::ValuePtr
-        eos::IntrusiveForwardList<T_, tag_>::getNext(
-    NodePtr element) const {
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::ValuePtr
+        IntrusiveForwardList<T_, tag_>::next(
+    ValuePtr item) const {
 
-    return static_cast<ValuePtr>(element->_next);
+    return static_cast<ValuePtr>(item->_next);
 }
 
 
 /// ---------------------------------------------------------------------------
 /// @brief    Comprova si la llista es buida.
-/// @tparam   T_: El tipus de l'element.
+/// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
 /// @return   Trus si la llista es buida.
 ///
-template <eos::IsClass T_, int tag_>
-bool eos::IntrusiveForwardList<T_, tag_>::isEmpty() const {
+template <IsClass T_, unsigned tag_>
+bool IntrusiveForwardList<T_, tag_>::isEmpty() const {
 
     return _first == nullptr;
 }

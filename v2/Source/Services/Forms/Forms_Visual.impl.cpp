@@ -34,7 +34,7 @@ void Visual::addChild(
 
 	if (child->_parent == nullptr) {
 		child->_parent = this;
-		_childs.pushFront(child);
+		_childs.addFirst(child);
 		onAddChild(child);
 	}
 }

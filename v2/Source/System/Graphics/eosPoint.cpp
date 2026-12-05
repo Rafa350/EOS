@@ -1,6 +1,5 @@
 export module Eos.System.Graphics.Point;
 
-
 import Eos.Math;
 import Eos.Types;
 

@@ -19,4 +19,7 @@ namespace eos {
 
     export template <typename T_>
     concept IsEnum = std::is_enum_v<T_>;
+
+    export template <typename T_, typename Base_>
+    concept IsDerivedFrom = std::derived_from<T_, Base_>;
 }

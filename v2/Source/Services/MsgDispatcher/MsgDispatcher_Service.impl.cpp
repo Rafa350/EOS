@@ -106,7 +106,7 @@ void MsgDispatcherService::onExecute() {
 
 				case CommandID::addListener: {
 					auto listener = command.addListener.listener;
-					_listenerList.pushFront(listener);
+					_listenerList.addFirst(listener);
 				}
 				break;
 			}

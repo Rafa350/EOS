@@ -1,15 +1,8 @@
-module;
-
-
-#include "eos.h"
-#include "eosAssert.h"
-
-
 export module Eos.System.Graphics.Pen;
-
 
 import Eos.System.Graphics.Color;
 import Eos.System.Graphics.ColorDefinitions;
+import Eos.Types;
 
 
 export namespace eos {
@@ -32,11 +25,11 @@ export namespace eos {
 		private:
 			Style _style;
 			Color _color;
-			int16_t _thickness;
+			UInt16 _thickness;
 
 		public:
 			Pen();
-			Pen(Color color, int thickness);
+			Pen(Color color, UInt16 thickness);
 			Pen(const Pen &pen);
 
 			Pen& operator = (const Pen &pen);
@@ -44,7 +37,7 @@ export namespace eos {
 			inline bool operator != (const Pen &pen) const { return !(*this == pen); }
 
 			inline Color getColor() const { return _color; }
-			inline int16_t getThickness() const { return _thickness; }
+			inline UInt16 getThickness() const { return _thickness; }
 			inline Style getStyle() const { return _style; }
 
 			inline bool isNull() const { return _style == Style::null; }
@@ -52,10 +45,13 @@ export namespace eos {
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Constructor.
+using namespace eos;
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Constructor.
 ///
-eos::Pen::Pen() :
+Pen::Pen() :
 
 	_style(Style::null),
 	_color(Colors::transparent),
@@ -64,28 +60,27 @@ eos::Pen::Pen() :
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Constructor.
-/// \param    color: El color de linia.
-/// \param    thickness: Amplada de linia.
+/// ---------------------------------------------------------------------------
+/// @brief    Constructor.
+/// @param    color: El color de linia.
+/// @param    thickness: Amplada de linia.
 ///
-eos::Pen::Pen(
+Pen::Pen(
 	Color color,
-	int thickness):
+	UInt16 thickness):
 
 	_style(Style::solid),
 	_color(color),
 	_thickness(thickness) {
 
-	eosAssert(thickness >= 0);
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Constructor de copia.
-/// \param    pen: L'objecte a copiar.
+/// ---------------------------------------------------------------------------
+/// @brief    Constructor de copia.
+/// @param    pen: L'objecte a copiar.
 ///
-eos::Pen::Pen(
+Pen::Pen(
 	const Pen &pen):
 
 	_style(pen._style),
@@ -95,12 +90,12 @@ eos::Pen::Pen(
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Operador d'asignacio.
-/// \param    pen L'objecte a asignar.
+/// ---------------------------------------------------------------------------
+/// @brief    Operador d'asignacio.
+/// @param    pen L'objecte a asignar.
 /// \return   El propi objecte.
 ///
-eos::Pen& eos::Pen::operator = (
+Pen& eos::Pen::operator = (
 	const Pen &pen) {
 
 	_style = pen._style;
@@ -111,12 +106,12 @@ eos::Pen& eos::Pen::operator = (
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Operator ==
-/// \param    pen: L'operand.
+/// ---------------------------------------------------------------------------
+/// @brief    Operator ==
+/// @param    pen: L'operand.
 /// \return   True si son iguals.
 ///
-bool eos::Pen::operator == (
+bool Pen::operator == (
 	const Pen &pen) const {
 
 	return

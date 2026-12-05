@@ -16,7 +16,7 @@ export namespace eos {
 	class CommandDefinition;
 
     using CommandDefinitionList = IntrusiveForwardList<CommandDefinition, 1>;
-    using CommandDefinitionListNode = IntrusiveForwardListNode<CommandDefinition, 1>;
+    using CommandDefinitionListItem = IntrusiveForwardListItem<CommandDefinition, 1>;
 
 	class CommandLineProcessor final {
 		public:
@@ -58,7 +58,7 @@ export namespace eos {
 		const char *longDescription;
 	};
 
-	class CommandDefinition final: public CommandDefinitionListNode {
+	class CommandDefinition final: public CommandDefinitionListItem {
 		private:
 			const CommandDefinitionInfo *_info;
 
@@ -96,7 +96,7 @@ CommandLineProcessor::CommandLineProcessor() {
 void CommandLineProcessor::addCommand(
 	CommandDefinition *command) {
 
-	_commands.pushFront(command);
+	_commands.addFirst(command);
 }
 
 

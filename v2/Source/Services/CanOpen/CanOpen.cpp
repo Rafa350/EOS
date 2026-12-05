@@ -18,15 +18,19 @@ import Eos.Services.CanOpen.Protocol;
 import Eos.Services.CanOpen.NMTCommon;
 import Eos.Services.CanOpen.NMTMaster;
 import Eos.Services.CanOpen.NMTSlave;
+import Eos.Services.CanOpen.Module;
 import Eos.Services.CanOpen.SDOCommon;
 import Eos.Services.CanOpen.SDOClient;
 import Eos.Services.CanOpen.SDOServer;
 import Eos.Services.CanOPen.PDOProducer;
+import Eos.Services.CanOPen.PDOConsumer;
+import Eos.Services.CanOpen.HBConsumer;
+import Eos.Services.CanOpen.HBProducer;
+import Eos.Services.CanOpen.HBCommon;
 import Eos.Services.Service;
 import Eos.System.Core.Queue;
 import Eos.System.Core.Task;
 import Eos.System.Core.Ticks;
-import Eos.System.Core.Timer;
 import Eos.Types;
 
 
@@ -37,15 +41,8 @@ using namespace eos::hardware::fdcan;
 export namespace eos {
 
 	class CanOpenService final: public Service {
-		public:
-        	enum class NodeState {
-        		initializing,
-        		stoped,
-        		preOperational,
-				operational,
-				error
-        	};
 
+		public:
         	enum class NotificationID {
 				stateChanged
 			};
@@ -141,20 +138,21 @@ export namespace eos {
 		private:
 			CANDevice * const _devCAN;
 			CANDevice::NotificationEvent<CanOpenService> _canDevice_notificationEvent;
-			SDOClient::TransmitFrameEvent<CanOpenService> _sdoClient_transmitFrameEvent;
-			SDOServer::TransmitFrameEvent<CanOpenService> _sdoServer_transmitFrameEvent;
+			CanOpenModuleList _modules;
 			SDOServer::WriteRequestEvent<CanOpenService> _sdoServer_writeRequestEvent;
-			NMTMaster::TransmitFrameEvent<CanOpenService> _nmtMaster_transmitFrameEvent;
 			NMTSlave::CommandEvent<CanOpenService> _nmtSlave_commandEvent;
-			PDOProducer::TransmitFrameEvent<CanOpenService> _pdoProducer_transmitFrameEvent;
-			Timer::Event<CanOpenService> _timer_notificationEvent;
-			Timer _timer;
+			HBConsumer::BeatReceivedEvent<CanOpenService> _hbConsumer_beatReceivedEvent;
+			PDOConsumer::PDOReceivedEvent<CanOpenService> _pdoConsumer_pdoReceivedEvent;
+			CanOpenModule::TransmitFrameEvent<CanOpenService> _module_transmitFrameEvent;
         	CanOpenDictionary * const _dictionary;
 			SDOClient _sdoClient;
 			SDOServer _sdoServer;
 			NMTMaster _nmtMaster;
 			NMTSlave _nmtSlave;
 			PDOProducer _pdoProducer;
+			PDOConsumer _pdoConsumer;
+			HBProducer _hbProducer;
+			HBConsumer _hbConsumer;
 			NodeID const _nodeId;
 			NodeState _nodeState;
 			MessageQueue _messageQueue;
@@ -166,27 +164,20 @@ export namespace eos {
 
 		private:
             void canDevice_notificationEventHandler(CANDevice *sender, CANDevice::NotificationEventArgs *args);
-			void sdoClient_transmitFrameEventHandler(SDOClient *sender, SDOClient::TransmitFrameEventArgs *args);
-			void sdoServer_transmitFrameEventHandler(SDOServer *sender, SDOServer::TransmitFrameEventArgs *args);
 			void sdoServer_writeRequestEventHandler(SDOServer *sender, SDOServer::WriteRequestEventArgs *args);
-			void nmtMaster_transmitFrameEventHandler(NMTMaster *sender, NMTMaster::TransmitFrameEventArgs *args);
 			void nmtSlave_commandEventHandler(NMTSlave *sender, NMTSlave::CommandEventArgs *args);
-			void pdoProducer_transmitFrameEventHandler(PDOProducer *sender, PDOProducer::TransmitFrameEventArgs *args);
-			void timer_notificationEventHandler(Timer *timer, Timer::EventArgs *args);
+			void hbConsumer_beatReceivedEventHandler(HBConsumer *sender, HBConsumer::BeatReceivedEventArgs *args);
+			void pdoConsumer_pdoReceivedEventHandler(PDOConsumer *sender, PDOConsumer::PDOReceivedEventArgs *args);
+			void module_transmitFrameEventHandler(CanOpenModule *sender, CanOpenModule::TransmitFrameEventArgs *args);
 
             void configureCANDevice();
             void configureCANFilters();
-            void configureHeartbeat();
 
             void processMessage(const Message &message);
             void processMessage_Initialized();
 			void processMessage_FrameReceived(const FrameReceived &args);
-			//void processMessage_FrameReceived_NMT(const FrameReceived &args);
-			void processMessage_FrameReceived_Heartbeat(const FrameReceived &args);
-			void processMessage_FrameReceived_TPDO(const FrameReceived &args);
 			void processMessage_FrameReceived_SYNC(const FrameReceived &args);
 			void processMessage_FrameReceived_TIME(const FrameReceived &args);
-            //void processMessage_FrameReceived_SDO(const FrameReceived &args);
 			void processMessage_FrameReceived_RPDO(const FrameReceived &args);
             void processMessage_EntryChanged(const EntryChanged &args);
             void processMessage_ChangeNodeState(const ChangeNodeState &args);
@@ -196,8 +187,6 @@ export namespace eos {
 
             void processSDO(const UInt8 *data);
 			void processRPDO(CobID cobId, const UInt8 *data, UInt32 dataLen);
-
-			//void sendTPDO(UInt8 tpdo);
 
 			bool isMapped(UInt8 tpdo, UInt32 entryId);
 
@@ -216,7 +205,7 @@ export namespace eos {
             void onWriteU32Request(UInt16 index, UInt8 subIndex, UInt32 value);
             void onSYNCReceived();
 			void onTPDOReceived(CobID cobId, const UInt8 *data, UInt32 dataLen);
-			void onHeartbeatReceived(NodeID nodeId, NodeState nodeState);
+			void onHeartbeatReceived(NodeID nodeId, HBConsumer::BeatState state);
 
             void changeNodeState(NodeState newNodeState);
 
@@ -310,20 +299,20 @@ CanOpenService::CanOpenService(
 
     _devCAN {devCAN},
 	_canDevice_notificationEvent {*this, &CanOpenService::canDevice_notificationEventHandler},
-	_sdoClient_transmitFrameEvent {*this, &CanOpenService::sdoClient_transmitFrameEventHandler},
-	_sdoServer_transmitFrameEvent {*this, &CanOpenService::sdoServer_transmitFrameEventHandler},
 	_sdoServer_writeRequestEvent {*this, &CanOpenService::sdoServer_writeRequestEventHandler},
-	_nmtMaster_transmitFrameEvent {*this, &CanOpenService::nmtMaster_transmitFrameEventHandler},
 	_nmtSlave_commandEvent {*this, &CanOpenService::nmtSlave_commandEventHandler},
-	_pdoProducer_transmitFrameEvent {*this, &CanOpenService::pdoProducer_transmitFrameEventHandler},
-	_timer_notificationEvent {*this, &CanOpenService::timer_notificationEventHandler},
-	_timer {Timer::Mode::autoRestart, nullptr, _timer_notificationEvent},
+	_hbConsumer_beatReceivedEvent {*this, &CanOpenService::hbConsumer_beatReceivedEventHandler},
+	_pdoConsumer_pdoReceivedEvent {*this, &CanOpenService::pdoConsumer_pdoReceivedEventHandler},
+	_module_transmitFrameEvent {*this, &CanOpenService::module_transmitFrameEventHandler},
 	_dictionary {dictionary},
 	_sdoClient {},
 	_sdoServer {nodeId, dictionary},
 	_nmtMaster {},
 	_nmtSlave {},
 	_pdoProducer {dictionary},
+	_pdoConsumer {dictionary},
+	_hbProducer {nodeId, dictionary},
+	_hbConsumer {},
 	_nodeId {(UInt8)(nodeId & 0x7F)},
 	_nodeState {NodeState::initializing},
 	_messageQueue {_messageQueueSize} {
@@ -353,37 +342,54 @@ void CanOpenService::onExecute() {
 	configureCANDevice();
 	configureCANFilters();
 
-	// Configura la generacio de heartbeat
-	//
-	configureHeartbeat();
-
     // Inicia les comunicacions CAN
 	//
 	_devCAN->enableNotificationEvent(_canDevice_notificationEvent);
 	_devCAN->start_IRQ();
 
-	// Inicia el servidor SDO
-	//
-	_sdoServer.enableTransmitFrameEvent(_sdoServer_transmitFrameEvent);
-	_sdoServer.enableWriteRequestEvent(_sdoServer_writeRequestEvent);
-	_sdoServer.start();
-
-	// Inicia el client SDO.
-	//
-	_sdoClient.enableTransmitFrameEvent(_sdoClient_transmitFrameEvent);
-
-	// Inicialitza el productor PDO
-	//
-	_pdoProducer.enableTransmitFrameEvent(_pdoProducer_transmitFrameEvent);
-	_pdoProducer.start();
-
-	// Inicialitza el master NMT.
-	//
-	_nmtMaster.enableTransmitFrameEvent(_nmtMaster_transmitFrameEvent);
-
 	// Inicialitza l'esclau NMT.
 	//
 	_nmtSlave.enableCommandEvent(_nmtSlave_commandEvent);
+	_modules.addFirst(&_nmtSlave);
+	_nmtSlave.activate();
+
+	// Inicia el servidor SDO
+	//
+	_sdoServer.enableTransmitFrameEvent(_module_transmitFrameEvent);
+	_sdoServer.enableWriteRequestEvent(_sdoServer_writeRequestEvent);
+	_modules.addFirst(&_sdoServer);
+	_sdoServer.activate();
+
+	// Inicialitza el productor HB i bootup
+	//
+	_hbProducer.enableTransmitFrameEvent(_module_transmitFrameEvent);
+	_modules.addFirst(&_hbProducer);
+	_hbProducer.activate();
+
+	// Inicia el client SDO.
+	//
+	_sdoClient.enableTransmitFrameEvent(_module_transmitFrameEvent);
+	_sdoClient.activate();
+
+	// Inicialitza el productor PDO
+	//
+	_pdoProducer.enableTransmitFrameEvent(_module_transmitFrameEvent);
+	_pdoProducer.activate();
+
+	// Inicialitza el consumidor PDO
+	//
+	_pdoConsumer.enablePDOReceivedEvent(_pdoConsumer_pdoReceivedEvent);
+	_pdoConsumer.activate();
+
+	// Inicialitza el master NMT.
+	//
+	_nmtMaster.enableTransmitFrameEvent(_module_transmitFrameEvent);
+	_nmtMaster.activate();
+
+	// Inicialitza el consumidor HB
+	//
+	_hbConsumer.enableBeatReceivedEvent(_hbConsumer_beatReceivedEvent);
+	_hbConsumer.activate();
 
 	// Genera el missatge 'initialized' i el porta a la cua
 	//
@@ -469,23 +475,6 @@ void CanOpenService::enableHeartbeatReceivedEvent(
 void CanOpenService::disbleHeartbeatReceivedEvent() {
 
 	_heartbeatReceivedEventRaiser.disable();
-}
-
-
-/// ----------------------------------------------------------------------
-/// @brief    Configura la produccio dels heartbeats.
-///
-void CanOpenService::configureHeartbeat() {
-
-	// Obte l'interval entre beats.
-	//
-	UInt16 interval;
-	if (readU16(0x1017, 0, interval) && interval > 0) {
-
-		// Activa el temporitzador
-		//
-		_timer.start(Ticks::fromMiliseconds(interval), Ticks::fromMiliseconds(100));
-	}
 }
 
 
@@ -635,9 +624,31 @@ void CanOpenService::onTPDOReceived(
 ///
 void CanOpenService::onHeartbeatReceived(
 	NodeID nodeId,
-	NodeState nodeState) {
+	HBConsumer::BeatState state) {
 
 	if (_heartbeatReceivedEventRaiser) {
+
+		NodeState nodeState;
+		switch (state) {
+			case HBConsumer::BeatState::bootup:
+				nodeState = NodeState::initializing;
+				break;
+
+			case HBConsumer::BeatState::stop:
+				nodeState = NodeState::stop;
+				break;
+
+			case HBConsumer::BeatState::operational:
+				nodeState = NodeState::operational;
+				break;
+
+			case HBConsumer::BeatState::preOperational:
+				nodeState = NodeState::preOperational;
+				break;
+
+			default:
+				return;
+		}
 
 		HeartbeatReceivedEventArgs args = {
 			.nodeId {nodeId},
@@ -659,6 +670,7 @@ void CanOpenService::changeNodeState(
 	if (_nodeState != newNodeState) {
 		_nodeState = newNodeState;
 		onNodeStateChanged();
+		_hbProducer.notifyNodeStateChanged(_nodeState);
 	}
 }
 
@@ -712,12 +724,7 @@ void CanOpenService::processMessage_Initialized() {
 
 	// Emet un boot-up
 	//
-	UInt8 data[1];
-	data[0] =  0;
-
-	CobID cobId = CobID::makeHeartbeat(_nodeId);
-
-	transmitFrame(cobId, data, sizeof(data), Ticks::fromMiliseconds(100));
+	_hbProducer.notifyNodeInitialized();
 
 	// Canvia l'estat a 'preOperational'
 	//
@@ -774,8 +781,8 @@ void CanOpenService::processMessage_FrameReceived(
 
 	auto cobId = CobID::make(args.cobid);
 
-	if (cobId.isNMT())
-		_nmtSlave.processMasterRequest(reinterpret_cast<const NmtFrame*>(&args.data));
+	if (cobId.isNMT() && _nmtSlave.canProcessFrame(cobId))
+		_nmtSlave.processFrame(cobId, args.data, args.dataLen);
 
 	else if (cobId.isSYNC())
 		processMessage_FrameReceived_SYNC(args);
@@ -783,8 +790,8 @@ void CanOpenService::processMessage_FrameReceived(
 	else if (cobId.isTIME())
 		processMessage_FrameReceived_TIME(args);
 
-	else if (cobId.isHeartbeat())
-		processMessage_FrameReceived_Heartbeat(args);
+	else if (cobId.isHeartbeat() && _hbConsumer.canProcessFrame(cobId))
+		_hbConsumer.processFrame(cobId, reinterpret_cast<const UInt8*>(&args.data), args.dataLen);
 
 	else if ((cobId.base() == CobID::baseRPDO1) ||
 	    (cobId.base() == CobID::baseRPDO2) ||
@@ -792,58 +799,14 @@ void CanOpenService::processMessage_FrameReceived(
 	    (cobId.base() == CobID::baseRPDO4))
 		processMessage_FrameReceived_RPDO(args);
 
-	else if ((cobId.base() == CobID::baseTPDO1) ||
-	    (cobId.base() == CobID::baseTPDO2) ||
-	    (cobId.base() == CobID::baseTPDO3) ||
-	    (cobId.base() == CobID::baseTPDO4))
-	    processMessage_FrameReceived_TPDO(args);
+	else if ((cobId.base() == CobID::baseTPDO1) && _pdoConsumer.canProcessFrame(cobId))
+		_pdoConsumer.processFrame(cobId, args.data, args.dataLen);
 
-	else if (cobId.isSDO()) {
-		if (_sdoServer.canProcessClientRequest(cobId))
-			_sdoServer.processClientRequest(reinterpret_cast<const SdoFrame*>(&args.data));
-	}
+	else if (cobId.isSDO() && _sdoServer.canProcessFrame(cobId))
+		_sdoServer.processFrame(cobId, args.data, args.dataLen);
 
-	else if (cobId.isSDOr()) {
-		// if (_sdoClient.canProcessServerResponse(cobId))
-		_sdoClient.processServerResponse(reinterpret_cast<const SdoFrame*>(&args.data));
-	}
-}
-
-
-/// ----------------------------------------------------------------------
-/// @brief    Procesa el missatge 'FrameReceived' Heartbeat.
-/// @param    args: Parametres del missatge
-///
-void CanOpenService::processMessage_FrameReceived_Heartbeat(
-	const FrameReceived &args) {
-
-	auto state = args.data[0];
-	auto nodeId = CobID::getNodeID(args.cobid);
-
-	if ((_nodeState == NodeState::preOperational) ||
-		(_nodeState == NodeState::operational)) {
-
-		NodeState nodeState = NodeState::error;
-		switch (state) {
-			case 0x00: // boot-up
-				nodeState = NodeState::initializing;
-				break;
-
-			case 0x04: // stopped
-				nodeState = NodeState::stoped;
-				break;
-
-			case 0x05: // operational
-				nodeState = NodeState::operational;
-				break;
-
-			case 0x7F: // preoperational
-				nodeState = NodeState::preOperational;
-				break;
-		}
-
-	    onHeartbeatReceived(nodeId, nodeState);
-	}
+	else if (cobId.isSDOr() && _sdoClient.canProcessFrame(cobId))
+		_sdoClient.processFrame(cobId, args.data, args.dataLen);
 }
 
 
@@ -867,23 +830,6 @@ void CanOpenService::processMessage_FrameReceived_SYNC(
 	if (_nodeState == NodeState::operational) {
 		onSYNCReceived();
 		_pdoProducer.processSync();
-	}
-}
-
-
-/// ----------------------------------------------------------------------
-/// @brief    Procesa els missatges 'FrameReceived' TPDO
-/// @param    args: Parametres del missatge
-///
-void CanOpenService::processMessage_FrameReceived_TPDO(
-	const FrameReceived &args) {
-
-	if (_nodeState == NodeState::operational) {
-
-		// Notifica a l'aplicacio que hi ha un TPDO per procesar provinent d'un
-		// node remot
-		//
-		onTPDOReceived(CobID::make(args.cobid), args.data, args.dataLen);
 	}
 }
 
@@ -979,7 +925,7 @@ StdResult CanOpenService::setNodeState(
 /// @brief    Obte l'estat del node.
 /// \return   L'estat.
 ///
-CanOpenService::NodeState CanOpenService::getNodeState() const {
+NodeState CanOpenService::getNodeState() const {
 
 	return _nodeState;
 }
@@ -992,43 +938,6 @@ CanOpenService::NodeState CanOpenService::getNodeState() const {
 NodeID CanOpenService::getNodeId() const {
 
 	return _nodeId;
-}
-
-
-/// ----------------------------------------------------------------------
-/// @brief    Procesa els events de notificacio del temporitzador.
-/// @param    sender: El remitent del missatge.
-/// @param    args: Parametres del event.
-///
-void CanOpenService::timer_notificationEventHandler(
-	Timer *sender,
-	Timer::EventArgs *args) {
-
-	UInt8 data[1];
-	switch (_nodeState) {
-		case CanOpenService::NodeState::stoped:
-			data[0] = 4;
-			break;
-
-		case CanOpenService::NodeState::preOperational:
-			data[0] = 0x7F;
-			break;
-
-		case CanOpenService::NodeState::operational:
-			data[0] = 5;
-			break;
-
-		case CanOpenService::NodeState::error:
-			data[0] = 0x80;
-			break;
-
-		default:
-			return;
-	}
-
-	CobID cobId = CobID::makeHeartbeat(_nodeId);
-
-	postMessage_TransmitFrame(cobId, data, sizeof(data), Ticks::fromMiliseconds(100));
 }
 
 
@@ -1143,22 +1052,6 @@ bool CanOpenService::isMapped(
 }
 
 
-void CanOpenService::sdoClient_transmitFrameEventHandler(
-	SDOClient *sender,
-	SDOClient::TransmitFrameEventArgs *args) {
-
-	postMessage_TransmitFrame(args->cobId, args->frame, args->frameSize, _messageQueueBlockTime);
-}
-
-
-void CanOpenService::sdoServer_transmitFrameEventHandler(
-	SDOServer *sender,
-	SDOServer::TransmitFrameEventArgs *args) {
-
-	postMessage_TransmitFrame(args->cobId, args->frame, args->frameSize, _messageQueueBlockTime);
-}
-
-
 void CanOpenService::sdoServer_writeRequestEventHandler(
 	SDOServer *sender,
 	SDOServer::WriteRequestEventArgs *args) {
@@ -1179,50 +1072,99 @@ void CanOpenService::sdoServer_writeRequestEventHandler(
 }
 
 
-void CanOpenService::pdoProducer_transmitFrameEventHandler(
-	PDOProducer *sender,
-	PDOProducer::TransmitFrameEventArgs *args) {
-
-	postMessage_TransmitFrame(args->cobId, args->frame, args->frameSize, _messageQueueBlockTime);
-}
-
-
-void CanOpenService::nmtMaster_transmitFrameEventHandler(
-	NMTMaster *sender,
-	NMTMaster::TransmitFrameEventArgs *args) {
-
-	postMessage_TransmitFrame(args->cobId, args->frame, args->frameSize, _messageQueueBlockTime);
-}
-
-
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida si l'esclau NMT reb una comanda.
+/// @param    sender: El remitent del event
+/// @param    args: Els parametres de l'event.
+///
 void CanOpenService::nmtSlave_commandEventHandler(
 	NMTSlave *sender,
 	NMTSlave::CommandEventArgs *args) {
 
+	// Nomes respon si el node esta en l'estat adequat
+	//
 	if ((_nodeState == NodeState::preOperational) ||
 		(_nodeState == NodeState::operational) ||
-		(_nodeState == NodeState::stoped)) {
+		(_nodeState == NodeState::stop)) {
 
+		// Canvia l'estat del node, nomes si canvia
+		// respecte l'estat actual. Si no hi ha canvi, no fa res.
+		//
 		if ((args->nodeId == _nodeId) || (args->nodeId == 0)) {
-			switch (args->command) {
-				case NmtCommand::start:
+			switch (args->commandId) {
+				case NMTSlave::CommandID::start:
 					changeNodeState(NodeState::operational);
 					break;
 
-				case NmtCommand::stop:
-					changeNodeState(NodeState::stoped);
+				case NMTSlave::CommandID::stop:
+					changeNodeState(NodeState::stop);
 					break;
 
-				case NmtCommand::enterPreOperational:
+				case NMTSlave::CommandID::enterPreOperational:
 					changeNodeState(NodeState::preOperational);
 					break;
 
-				case NmtCommand::resetNode:
+				case NMTSlave::CommandID::resetNode:
 					break;
 
-				case NmtCommand::resetCommunication:
+				case NMTSlave::CommandID::resetCommunication:
 					break;
 			}
 		}
 	}
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant arriba un heartbeat.
+/// @param 	  sender: El remitent del event
+/// @param    args: Parametres del event.
+///
+void CanOpenService::hbConsumer_beatReceivedEventHandler(
+	HBConsumer *sender,
+	HBConsumer::BeatReceivedEventArgs *args) {
+
+	// Nomes respon si el node es preoperacional o operacional
+	//
+	if ((_nodeState == NodeState::preOperational) ||
+		(_nodeState == NodeState::operational)) {
+
+    	onHeartbeatReceived(args->nodeId, args->state);
+	}
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant arriva un PDO
+/// @param    sender: El remitent del event.
+/// @param    args: Els parametres del event.
+///
+void CanOpenService::pdoConsumer_pdoReceivedEventHandler(
+	PDOConsumer *sender,
+	PDOConsumer::PDOReceivedEventArgs *args) {
+
+	if (_nodeState == NodeState::operational) {
+
+		// Notifica a l'aplicacio que hi ha un TPDO per procesar provinent d'un
+		// node remot
+		//
+		onTPDOReceived(args->cobId, args->data, args->dataSize);
+	}
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant un modul vol transmetre una trama.
+/// @param    sender: El remitent del event.
+/// @param    args: Parametres del event.
+///
+void CanOpenService::module_transmitFrameEventHandler(
+	CanOpenModule *sender,
+	CanOpenModule::TransmitFrameEventArgs *args) {
+
+	postMessage_TransmitFrame(
+		args->cobId,
+		args->frame,
+		args->frameSize,
+		_messageQueueBlockTime);
 }

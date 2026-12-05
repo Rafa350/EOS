@@ -16,8 +16,8 @@ export namespace eos {
         private:
             struct ServiceInfo;
             using ServiceInfoList = IntrusiveForwardList<ServiceInfo, 0>;
-            using ServiceInfoListNode = IntrusiveForwardListNode<ServiceInfo, 0>;
-            struct ServiceInfo: ServiceInfoListNode {
+            using ServiceInfoListItem = IntrusiveForwardListItem<ServiceInfo, 0>;
+            struct ServiceInfo: ServiceInfoListItem {
     			Service *service;
     		};
 
@@ -150,7 +150,7 @@ void RTOSApplication::addService(
 	auto si = new ServiceInfo;
 	si->service = service;
 
-	_serviceInfoList.pushFront(si);
+	_serviceInfoList.addFirst(si);
 	if (_running)
 		service->start();
 }

@@ -8,16 +8,17 @@ module;
 
 module Eos.System.Graphics.Canvas;
 
-
 import Eos.System.Graphics.Transformation;
 
 
+using namespace eos;
+
 
 /// ----------------------------------------------------------------------
-/// \brief    Constructor.
-/// \param    driver: Driver del display
+/// @brief    Constructor.
+/// @param    driver: Driver del display
 ///
-eos::Graphics::Graphics(
+Graphics::Graphics(
     DisplayDriver *driver) :
 
     _driver(driver) {
@@ -28,19 +29,19 @@ eos::Graphics::Graphics(
 
 
 /// ---------------------------------------------------------------------
-/// \brief    Destructor.
+/// @brief    Destructor.
 ///
-eos::Graphics::~Graphics() {
+Graphics::~Graphics() {
 
 }
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Asigna la transformacio.
-/// \param    t: La transformacio.
-/// \param    combine: True si cal combinar la transformacio amb l'actual.
+/// @brief    Asigna la transformacio.
+/// @param    t: La transformacio.
+/// @param    combine: True si cal combinar la transformacio amb l'actual.
 ///
-void eos::Graphics::setTransformation(
+void Graphics::setTransformation(
 	const Transformation &t,
 	bool combine) {
 
@@ -51,30 +52,30 @@ void eos::Graphics::setTransformation(
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Inicialitza la transformacio.
+/// @brief    Inicialitza la transformacio.
 ///
-void eos::Graphics::resetTransformation() {
+void Graphics::resetTransformation() {
 
 	_state.ct.identity();
 }
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Salva l'estat.
+/// @brief    Salva l'estat.
 ///
-void eos::Graphics::push() {
+void Graphics::push() {
 
-	if (!_stack.full())
+	if (!_stack.isFull())
 		_stack.push(_state);
 }
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Recupera l'estat.
+/// @brief    Recupera l'estat.
 ///
-void eos::Graphics::pop() {
+void Graphics::pop() {
 
-	if (!_stack.empty()) {
+	if (!_stack.isEmpty()) {
 		_state = _stack.peek();
 		_stack.pop();
 	}
@@ -82,10 +83,10 @@ void eos::Graphics::pop() {
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Borrat de la pantalla al color especificat.
-/// \param    color: El color per realitzar el borrat.
+/// @brief    Borrat de la pantalla al color especificat.
+/// @param    color: El color per realitzar el borrat.
 ///
-void eos::Graphics::clear(
+void Graphics::clear(
     Color color) const {
 
 	int16_t x1 = 0;
@@ -99,12 +100,12 @@ void eos::Graphics::clear(
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Dibuixa un pixel.
-/// \param    x: Coordinada X del punt.
-/// \param    y: Coordinada Y del punt.
-/// \param    color: Colcor
+/// @brief    Dibuixa un pixel.
+/// @param    x: Coordinada X del punt.
+/// @param    y: Coordinada Y del punt.
+/// @param    color: Colcor
 ///
-void eos::Graphics::drawPoint(
+void Graphics::drawPoint(
     int16_t x,
     int16_t y,
 	Color color) const {
@@ -119,11 +120,11 @@ void eos::Graphics::drawPoint(
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Transforma les coordinades d'un punt.
-/// \param    x: Coordinada X del punt.
-/// \param    y: Coordinada Y del punt.
+/// @brief    Transforma les coordinades d'un punt.
+/// @param    x: Coordinada X del punt.
+/// @param    y: Coordinada Y del punt.
 ///
-void eos::Graphics::transform(
+void Graphics::transform(
 	int16_t &x,
 	int16_t &y) const {
 

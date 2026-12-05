@@ -60,10 +60,13 @@ export namespace eos {
 }
 
 
+using namespace eos;
+
+
 /// ----------------------------------------------------------------------
 /// \brief    Constructor.
 ///
-eos::Service::Service():
+Service::Service():
 	_taskEvent {*this, &Service::taskEventHandler},
 	_task {nullptr},
 	_state {State::stop},
@@ -74,7 +77,7 @@ eos::Service::Service():
 /// ----------------------------------------------------------------------
 /// \brief    Destructor.
 ///
-eos::Service::~Service() {
+Service::~Service() {
 
 	if (_task != nullptr)
 		delete _task;
@@ -84,7 +87,7 @@ eos::Service::~Service() {
 /// ----------------------------------------------------------------------
 /// \brief    Inicia l'execucio del servei.
 ///
-void eos::Service::start() {
+void Service::start() {
 
 	if (_state == State::stop) {
 
@@ -111,7 +114,7 @@ void eos::Service::start() {
 /// ----------------------------------------------------------------------
 /// \brief    Atura l'execucio del servei.
 ///
-void eos::Service::stop() {
+void Service::stop() {
 
 	if (_state == State::run) {
 		onStop();
@@ -124,7 +127,7 @@ void eos::Service::stop() {
 /// \brief    Comprova si cal aturar el servei.
 /// \return   True en cas afirmatiu.
 ///
-bool eos::Service::stopSignal() const {
+bool Service::stopSignal() const {
 
 	return _stopSignal;
 }
@@ -134,7 +137,7 @@ bool eos::Service::stopSignal() const {
 /// \brief    Handler de la tasca.
 /// \params   args: Parametres.
 ///
-void eos::Service::taskEventHandler(
+void Service::taskEventHandler(
 	Task *task,
 	Task::EventArgs *args) {
 
@@ -150,7 +153,7 @@ void eos::Service::taskEventHandler(
 /// \brief    Inicialitza els parametres del servei.
 /// \param    params: Els parametres del servei.
 ///
-void eos::Service::onInitialize(
+void Service::onInitialize(
 	ServiceParams &paramms) {
 
 }
@@ -159,7 +162,7 @@ void eos::Service::onInitialize(
 /// ----------------------------------------------------------------------
 /// \brief    Proces al inici del servei.
 ///
-void eos::Service::onStart() {
+void Service::onStart() {
 
 }
 
@@ -167,7 +170,7 @@ void eos::Service::onStart() {
 /// ----------------------------------------------------------------------
 /// \brief    Proces un cop iniciat el servei.
 ///
-void eos::Service::onStarted() {
+void Service::onStarted() {
 
 }
 
@@ -175,7 +178,7 @@ void eos::Service::onStarted() {
 /// ----------------------------------------------------------------------
 /// \brief    Proces al aturar el servei.
 ///
-void eos::Service::onStop() {
+void Service::onStop() {
 
 }
 
@@ -183,6 +186,6 @@ void eos::Service::onStop() {
 /// ----------------------------------------------------------------------
 /// \brief    Proces un cop aturar el servei.
 ///
-void eos::Service::onStopped() {
+void Service::onStopped() {
 
 }

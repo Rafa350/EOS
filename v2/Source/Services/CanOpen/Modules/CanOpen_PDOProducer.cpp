@@ -1,5 +1,7 @@
 export module Eos.Services.CanOPen.PDOProducer;
 
+export import Eos.Services.CanOpen.Module;
+
 import Eos.Events;
 import Eos.Services.CanOpen._Types;
 import Eos.Services.CanOpen.Dictionary;
@@ -9,19 +11,11 @@ import Eos.Types;
 
 export namespace eos {
 
-    class PDOProducer final: private NonCopyableClass {
-        public:
-            struct TransmitFrameEventArgs {
-                CobID cobId;
-                const UInt8 *frame;
-                UInt32 frameSize;
-            };
-    		using TransmitFrameEventRaiser = EventRaiser<PDOProducer, TransmitFrameEventArgs>;
-			using ITransmitFrameEvent = TransmitFrameEventRaiser::IEvent;
-			template <typename Instance_> using TransmitFrameEvent = TransmitFrameEventRaiser::Event<Instance_>;
-
+    class PDOProducer final: public CanOpenModule {
+        private:
             enum class State {
-                stop,
+				reset,
+                stopped,
                 active
             };
 
@@ -31,22 +25,21 @@ export namespace eos {
         private:
             State _state;
             CanOpenDictionary * const _dictionary;
-            TransmitFrameEventRaiser _transmitFrameEventRaiser;
 
         private:
             bool isEntryMapped(UInt8 tpdoId, UInt32 entryId);
             void transmitPDO(UInt8 tpdoId);
-            void transmitFrame(CobID cobId, const UInt8* frame, UInt32 frameSize);
+            void transmit(CobID cobId, const UInt8* frame, UInt32 frameSize);
+
+		protected:
+            StdResult onActivate() override;
+            StdResult onDeactivate() override;
 
         public:
             PDOProducer(CanOpenDictionary *dictionary);
 
-            void enableTransmitFrameEvent(ITransmitFrameEvent &event) {
-                _transmitFrameEventRaiser.enable(event);
-            }
+			bool isActive() const override;
 
-            bool start();
-            bool stop();
 			State getState() const { return _state; }
 
 			StdResult processChange(UInt16 index, UInt8 subIndex);
@@ -66,35 +59,44 @@ using namespace eos;
 PDOProducer::PDOProducer(
     CanOpenDictionary *dictionary):
 
-    _state {State::stop},
+    _state {State::reset},
     _dictionary {dictionary} {
 
+	_state = State::stopped;
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Inicia el productor.
+/// @brief    Es crida per activa el modul PDOProducer.
 /// @return   True si s'ha iniciat correctament.
 ///
-bool PDOProducer::start() {
+StdResult PDOProducer::onActivate() {
 
-    if (_state == State::stop)
-        _state = State::active;
+    _state = State::active;
 
-    return _state == State::active;
+    return StdErrorCode::ok;
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Para el productor.
+/// @brief    Es crida per desactiva el modul PDOProducer.
 /// @return   True si s'ha parat correctament.
 ///
-bool PDOProducer::stop() {
+StdResult PDOProducer::onDeactivate() {
 
-    if (_state == State::active)
-        _state = State::stop;
+    _state = State::stopped;
 
-    return _state == State::stop;
+    return StdErrorCode::ok;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Comprova si el modul PDOProducer esta actiu.
+/// @return   El resultat de l'operacio.
+///
+bool PDOProducer::isActive() const {
+
+	return _state == State::active;
 }
 
 
@@ -108,11 +110,14 @@ StdResult PDOProducer::processChange(
 	UInt16 index,
 	UInt8 subIndex) {
 
+	if (!isActive())
+		return StdErrorCode::errorState;
+
 	auto entryId = _dictionary->find(index, subIndex);
 	if (entryId == CanOpenDictionary::invalidEntryId)
 		return StdErrorCode::errorParameter;
-	else
-		return processChange(entryId);
+
+	return processChange(entryId);
 }
 
 
@@ -124,7 +129,7 @@ StdResult PDOProducer::processChange(
 StdResult PDOProducer::processChange(
     UInt32 entryId) {
 
-    if (_state != State::active)
+    if (!isActive())
         return StdErrorCode::errorState;
 
     // Comprova les entrades 0x1800 per si hi ha TPDO asincrones
@@ -157,10 +162,10 @@ StdResult PDOProducer::processChange(
 ///
 StdResult PDOProducer::processSync() {
 
-    if (_state != State::active)
+    if (!isActive())
         return StdErrorCode::errorState;
 
-    // Comprova les  entrades 0x1800 per si hi han TPDOs sincrons
+    // Comprova les entrades 0x1800 per si hi han TPDOs sincrons
     // per enviar
     //
     for (UInt8 pdoId = 0; pdoId < maxPdoId; pdoId++) {
@@ -181,8 +186,8 @@ StdResult PDOProducer::processSync() {
 
 
 /// ----------------------------------------------------------------------
-/// @brief    Comprova si una entrada esta mapejada en un TPDO
-/// @param    pdoId: El TPDO
+/// @brief    Comprova si una entrada esta mapejada en un PDO.
+/// @param    pdoId: El PDO.
 /// @param    entryId: El identificador de l'entrada.
 /// @return   True si esta mapejada.
 ///
@@ -210,8 +215,8 @@ bool PDOProducer::isEntryMapped(
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Transmet un PDO
-/// @param    tpdoId: Identificador del TPDO
+/// @brief    Transmet un PDO.
+/// @param    tpdoId: Identificador del PDO.
 ///
 void PDOProducer::transmitPDO(
     UInt8 tpdoId) {
@@ -291,7 +296,7 @@ void PDOProducer::transmitPDO(
 		if (ok) {
 			UInt32 cobid;
 			if (_dictionary->readU32(0x1800 + tpdoId, 0x01, cobid))
-				transmitFrame(CobID::make(cobid), frame, dataLen);
+				transmit(CobID::make(cobid), frame, dataLen);
 		}
 	}
 }
@@ -303,17 +308,10 @@ void PDOProducer::transmitPDO(
 /// @param    frame: Les trama a transmetre.
 /// @param    frameSize: El tasmanyd e la trama
 ///
-void PDOProducer::transmitFrame(
+void PDOProducer::transmit(
     CobID cobId,
     const UInt8* frame,
 	UInt32 frameSize) {
 
-    if (_transmitFrameEventRaiser) {
-        TransmitFrameEventArgs args = {
-            .cobId {cobId},
-            .frame {reinterpret_cast<const UInt8*>(frame)},
-            .frameSize {frameSize}
-        };
-        _transmitFrameEventRaiser(this, &args);
-    }
+	transmitFrame(cobId, frame, frameSize);
 }

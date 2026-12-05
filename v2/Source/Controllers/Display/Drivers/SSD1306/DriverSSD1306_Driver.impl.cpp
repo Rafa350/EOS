@@ -12,7 +12,7 @@ DisplayDriver_SSD1306::DisplayDriver_SSD1306(
 	DisplayBuffer_L1 *frameBuffer):
 
     _device {device},
-	_frameBuffer {frameBuffer} {
+	_buffer {frameBuffer} {
 }
 
 
@@ -61,7 +61,7 @@ void DisplayDriver_SSD1306::disable() {
 void eos::DisplayDriver_SSD1306::clear(
     Color color) {
 
-	_frameBuffer->clear(color);
+	_buffer->clear(color);
 }
 
 
@@ -77,7 +77,7 @@ void DisplayDriver_SSD1306::setPixel(
     Int16 y,
     Color color) {
 
-	_frameBuffer->setPixel(x, y, color);
+	_buffer->setPixel(x, y, color);
 }
 
 
@@ -95,7 +95,7 @@ void DisplayDriver_SSD1306::setHPixels(
     Int16 size,
     Color color) {
 
-	_frameBuffer->setPixels(x, y, size, 1, color);
+	_buffer->setPixels(x, y, size, 1, color);
 }
 
 
@@ -113,7 +113,7 @@ void DisplayDriver_SSD1306::setVPixels(
     Int16 size,
     Color color) {
 
-	_frameBuffer->setPixels(x, y, 1, size, color);
+	_buffer->setPixels(x, y, 1, size, color);
 }
 
 
@@ -132,7 +132,7 @@ void DisplayDriver_SSD1306::setPixels(
     Int16 height,
     Color color) {
 
-	_frameBuffer->setPixels(x, y, width, height, color);
+	_buffer->setPixels(x, y, width, height, color);
 }
 
 
@@ -153,7 +153,7 @@ void DisplayDriver_SSD1306::setPixels(
     const Color *color,
 	Int16 pitch) {
 
-	_frameBuffer->setPixels(x, y, width, height, color, pitch);
+	_buffer->setPixels(x, y, width, height, color, pitch);
 }
 
 
@@ -176,7 +176,7 @@ void DisplayDriver_SSD1306::setPixels(
     ColorFormat format,
     Int16 pitch) {
 
-	_frameBuffer->setPixels(x, y, width, height, pixels, format, pitch);
+	_buffer->setPixels(x, y, width, height, pixels, format, pitch);
 }
 
 
@@ -185,9 +185,9 @@ void DisplayDriver_SSD1306::setPixels(
 ///
 void DisplayDriver_SSD1306::refresh() {
 
-    auto buffer = _frameBuffer->getBuffer();
-    auto width = _frameBuffer->getWidth();
-    auto height = _frameBuffer->getHeight();
+    auto buffer = _buffer->getBuffer();
+    auto width = _buffer->getWidth();
+    auto height = _buffer->getHeight();
 
     UInt8 cmd[6];
     cmd[0] = DisplayDevice_SSD1306::Command::SET_COLUMN;

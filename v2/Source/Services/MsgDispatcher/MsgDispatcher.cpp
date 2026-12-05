@@ -21,11 +21,11 @@ export namespace eos {
 
 	struct MsgListener;
     using MsgListenerList = IntrusiveForwardList<MsgListener, 0>;
-    using MsgListenerListNode = IntrusiveForwardListNode<MsgListener, 0>;
+    using MsgListenerListItem = IntrusiveForwardListItem<MsgListener, 0>;
 
 	/// \brief Base dels listeners dels missatges
     //
-	class MsgListener: public MsgListenerListNode {
+	class MsgListener: public MsgListenerListItem, public NonCopyableClass {
 		private:
     		UInt32 const _typeId;
 
@@ -34,8 +34,6 @@ export namespace eos {
 
 		public:
 			MsgListener(UInt32 typeId);
-			MsgListener(const MsgListener&) = delete;
-			MsgListener(const MsgListener&&) = delete;
 			virtual ~MsgListener() = default;
 
 			inline void dispatch(Message *message) {

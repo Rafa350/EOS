@@ -6,7 +6,8 @@ module;
 
 export module Eos.Services.CanOpen.SDOClient;
 
-import Eos.Events;
+export import Eos.Services.CanOpen.Module;
+
 import Eos.Concepts;
 import Eos.Services.CanOpen._Types;
 import Eos.Services.CanOpen.Protocol;
@@ -17,29 +18,10 @@ import Eos.Types;
 
 export namespace eos {
 
-    enum class SDOClientErrorCode {
-        ok,
-        error,
-        errorSDO,
-        errorParameter,
-        errorState
-    };
-    using SDOClientResult = ComplexResult<SdoError, SDOClientErrorCode, SDOClientErrorCode::ok>;
-
-
-    class SDOClient final: private NonCopyableClass {
-        public:
-            struct TransmitFrameEventArgs {
-                CobID cobId;
-                const UInt8 *frame;
-                UInt32 frameSize;
-            };
-    		using TransmitFrameEventRaiser = EventRaiser<SDOClient, TransmitFrameEventArgs>;
-			using ITransmitFrameEvent = TransmitFrameEventRaiser::IEvent;
-			template <typename Instance_> using TransmitFrameEvent = TransmitFrameEventRaiser::Event<Instance_>;
-
+    class SDOClient final: public CanOpenModule {
         private:
             enum class State {
+                stop,
                 idle,
                 uploadingExpedited,
                 uploadingSegment,
@@ -60,24 +42,24 @@ export namespace eos {
 
         private:
             State _state;
-            TransmitFrameEventRaiser _transmitFrameEventRaiser;
             TxContext _txContext;
 
         private:
-            void transmitFrame(CobID cobId, const SdoFrame *frame);
+            void transmit(CobID cobId, const SdoFrame *frame);
 
-            SDOClientResult downloadExpeditedResponse(const SdoDownloadInitiateResponse *response);
-            SDOClientResult downloadSegmentResponse(const SdoDownloadSegmentResponse *response);
+            StdResult downloadExpeditedResponse(const SdoDownloadInitiateResponse *response);
+            StdResult downloadSegmentResponse(const SdoDownloadSegmentResponse *response);
 
             //void uploadExpeditedResponse(const SdoUploadInitiateResponse *response);
             //void uploadSegmentResponse(const SdoUploadSegmentResponse *response);
 
+        protected:
+            StdResult onActivate() override;
+            StdResult onDeactivate() override;
+            StdResult onProcessFrame(CobID cobId, const UInt8 *frame, UInt32 frameSize) override;
+
         public:
             SDOClient();
-
-            void enableTransmitFrameEvent(ITransmitFrameEvent &event) {
-                _transmitFrameEventRaiser.enable(event);
-            }
 
             template <typename T_>
                 requires (sizeof(T_) <= 4) && (std::is_trivially_copyable_v<T_> == true)
@@ -90,8 +72,11 @@ export namespace eos {
             StdResult upload(CobID cobId, UInt16 index, UInt8 subIndex, const UInt8 *data, UInt32 dataLength);
 
             StdResult abort(SdoError errorCode);
+            SdoError lastError() const;
 
-            SDOClientResult processServerResponse(const SdoFrame *response);
+            bool isBusy() const;
+            bool isActive() const override;
+            bool canProcessFrame(CobID cobId) const override;
     };
 }
 
@@ -103,7 +88,97 @@ using namespace eos;
 /// @brief    Contructor.
 ///
 SDOClient::SDOClient() :
-    _state {State::idle} {
+    _state {State::stop} {
+
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Comprova si el modul esta actiu.
+/// @return   El resultat de la comprovacio.
+///
+bool SDOClient::isActive() const {
+
+    return _state != State::stop;
+}
+
+
+bool SDOClient::isBusy() const {
+
+    return _state != State::idle;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Comprova si pot procesar la resposta.
+/// @param    cobId: El COBID
+/// @return   True si la pot procesar.
+///
+bool SDOClient::canProcessFrame(
+    CobID cobId) const {
+
+    return cobId.isSDOr();
+}
+
+
+StdResult SDOClient::onActivate() {
+
+    _state = State::idle;
+    return StdErrorCode::ok;
+}
+
+
+StdResult SDOClient::onDeactivate() {
+
+    // Comprova que no hagin transferencies en marxa
+    //
+    if (isBusy())
+        return StdErrorCode::errorState;
+
+    _state = State::stop;
+    return StdErrorCode::ok;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Procesa les respostes del servidor SDO
+/// @param    response: La resposta.
+/// @return   El resultat de l'operacio.
+///
+StdResult SDOClient::onProcessFrame(
+    CobID cobId,
+    const UInt8 *frame,
+    UInt32 frameSize) {
+
+    if (frameSize != sizeof(SdoFrame))
+        return StdErrorCode::errorParameter;
+
+    switch (_state) {
+        case State::downloadingExpedited:
+            return downloadExpeditedResponse(reinterpret_cast<const SdoDownloadInitiateResponse*>(frame));
+
+        case State::downloadingSegment:
+            return downloadSegmentResponse(reinterpret_cast<const SdoDownloadSegmentResponse*>(frame));
+/*
+        case State::downloadingBlock:
+            downloadNextBlockResponse();
+            return SDOClientErrorCode::error;
+
+        case State::uploadingExpedited:
+            uploadExpeditedResponse();
+            return SDOClientErrorCode::error;
+
+        case State::uploadingSegment:
+            uploadSegmentResponse();
+            return SDOClientErrorCode::error;
+
+        case State::uploadingBlock:
+            uploadBlockResponse();
+            return SDOClientErrorCode::error;
+*/
+        default:
+            return StdErrorCode::errorState;
+    }
 }
 
 
@@ -141,9 +216,7 @@ StdResult SDOClient::download(
     request.subIndex    = subIndex;
     std::memcpy(request.data, &data, sizeof(data));
 
-    transmitFrame(
-        cobId,
-        reinterpret_cast<const SdoFrame*>(&request));
+    transmit(cobId, reinterpret_cast<const SdoFrame*>(&request));
 
     _state = State::downloadingExpedited;
 
@@ -190,7 +263,7 @@ StdResult SDOClient::download(
         request.subIndex    = subIndex;
         std::memcpy(request.data, data, dataSize);
 
-        transmitFrame(cobId, reinterpret_cast<const SdoFrame*>(&request));
+        transmit(cobId, reinterpret_cast<const SdoFrame*>(&request));
 
         _state = State::downloadingExpedited;
     }
@@ -207,7 +280,7 @@ StdResult SDOClient::download(
         request.subIndex    = subIndex;
         std::memcpy(request.data, &dataSize, sizeof(request.data));
 
-        transmitFrame(cobId, reinterpret_cast<const SdoFrame*>(&request));
+        transmit(cobId, reinterpret_cast<const SdoFrame*>(&request));
 
         _txContext.toggle = false;
         _state = State::downloadingSegment;
@@ -272,7 +345,7 @@ StdResult SDOClient::abort(
     request.subIndex  = _txContext.subIndex;
     request.errorCode = errorCode;
 
-    transmitFrame(_txContext.cobId, reinterpret_cast<const SdoFrame*>(&request));
+    transmit(_txContext.cobId, reinterpret_cast<const SdoFrame*>(&request));
 
     _state = State::idle;
 
@@ -280,41 +353,6 @@ StdResult SDOClient::abort(
 }
 
 
-/// ---------------------------------------------------------------------------
-/// @brief    Procesa les respostes del servidor SDO
-/// @param    response: La resposta.
-/// @return   El resultat de l'operacio.
-///
-SDOClientResult SDOClient::processServerResponse(
-    const SdoFrame *response) {
-
-    switch (_state) {
-        case State::downloadingExpedited:
-            return downloadExpeditedResponse(reinterpret_cast<const SdoDownloadInitiateResponse*>(response));
-
-        case State::downloadingSegment:
-            return downloadSegmentResponse(reinterpret_cast<const SdoDownloadSegmentResponse*>(response));
-/*
-        case State::downloadingBlock:
-            downloadNextBlockResponse();
-            return SDOClientErrorCode::error;
-
-        case State::uploadingExpedited:
-            uploadExpeditedResponse();
-            return SDOClientErrorCode::error;
-
-        case State::uploadingSegment:
-            uploadSegmentResponse();
-            return SDOClientErrorCode::error;
-
-        case State::uploadingBlock:
-            uploadBlockResponse();
-            return SDOClientErrorCode::error;
-*/
-        default:
-            return SDOClientErrorCode::errorState;
-    }
-}
 
 
 /// ---------------------------------------------------------------------------
@@ -322,23 +360,23 @@ SDOClientResult SDOClient::processServerResponse(
 /// @param    request: La trama de la resposta.
 /// @return   El resultat de l'operacio.
 ///
-SDOClientResult SDOClient::downloadExpeditedResponse(
+StdResult SDOClient::downloadExpeditedResponse(
     const SdoDownloadInitiateResponse *request) {
 
     switch (request->scs) {
         case SdoSCS::initiateDownload: {
             _state = State::idle;
-            return SDOClientErrorCode::ok;
+            return StdErrorCode::ok;
         }
 
         case SdoSCS::abort: {
             _state = State::idle;
-            return {SDOClientErrorCode::errorSDO, (SdoError) *((UInt32*)&request->reserved)};
+            return StdErrorCode::error;
         }
 
         default: {
             _state = State::idle;
-            return {SDOClientErrorCode::errorSDO, SdoError::commandSpecifierNotValid};
+            return StdErrorCode::error;
         }
     }
 }
@@ -347,7 +385,7 @@ SDOClientResult SDOClient::downloadExpeditedResponse(
 /// ---------------------------------------------------------------------------
 /// @brief    Procesa la resposta a 'DownloadSegment'
 ///
-SDOClientResult SDOClient::downloadSegmentResponse(
+StdResult SDOClient::downloadSegmentResponse(
     const SdoDownloadSegmentResponse *response) {
 
     UInt32 dataSize = _txContext.ptrEnd - _txContext.ptr;
@@ -368,13 +406,13 @@ SDOClientResult SDOClient::downloadSegmentResponse(
 
         _txContext.toggle = !_txContext.toggle;
 
-        transmitFrame(_txContext.cobId, reinterpret_cast<const SdoFrame*>(&request));
+        transmit(_txContext.cobId, reinterpret_cast<const SdoFrame*>(&request));
 
         if (dataSize < 8)
             _state = State::idle;
     }
 
-    return SDOClientErrorCode::error;
+    return StdErrorCode::error;
 }
 
 
@@ -396,16 +434,12 @@ void SDOClient::uploadSegmentResponse() {
 /// @param    cobId: El COBID.
 /// @param    frame: Les trama a transmetre.
 ///
-void SDOClient::transmitFrame(
+void SDOClient::transmit(
     CobID cobId,
     const SdoFrame* frame) {
 
-    if (_transmitFrameEventRaiser) {
-        TransmitFrameEventArgs args = {
-            .cobId {cobId},
-            .frame {reinterpret_cast<const UInt8*>(frame)},
-            .frameSize {sizeof(SdoFrame)}
-        };
-        _transmitFrameEventRaiser(this, &args);
-    }
+    transmitFrame(
+        cobId,
+        reinterpret_cast<const UInt8*>(frame),
+        sizeof(SdoFrame));
 }

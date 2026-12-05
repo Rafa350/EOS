@@ -21,12 +21,12 @@ namespace eos {
     // Declaracions per les llistes
     //
     using DigInputList = IntrusiveForwardList<DigInput, 0>;
-    using DigInputListNode = IntrusiveForwardListNode<DigInput, 0>;
+    using DigInputListItem = IntrusiveForwardListItem<DigInput, 0>;
 
 
     /// \brief Clase que implementa una entrada digital
     ///
-    export class DigInput: public DigInputListNode {
+    export class DigInput: public DigInputListItem {
     	private:
     		UInt32 const _tag;
 

@@ -1,7 +1,7 @@
 export module Eos.System.Graphics.Canvas;
 
 import Eos.Controllers.Display;
-import Eos.System.Collections.Stack;
+import Eos.System.Collections.Lifo;
 import Eos.System.Graphics.Color;
 import Eos.System.Graphics.Brush;
 import Eos.System.Graphics.Font;
@@ -37,7 +37,7 @@ export namespace eos {
     			Int16 clipY2;
     			Transformation ct;
     		};
-    		using StateStack = FixedCapacityStack<State, 10>;
+    		using StateStack = FixedCapacityLifo<State, 10>;
 
         private:
             DisplayDriver *_driver;

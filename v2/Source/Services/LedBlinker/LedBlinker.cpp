@@ -34,7 +34,7 @@ namespace eos {
 	        static constexpr auto _stepInterval        = Ticks::fromMiliseconds(150);
 	        static constexpr auto _slowBlinkInterval   = Ticks::fromMiliseconds(1000);
 	        static constexpr auto _mediumBlinkInterval = Ticks::fromMiliseconds(500);
-	        static constexpr auto _fastBlinkInterval   = Ticks::fromMiliseconds(250);
+	        static constexpr auto _fastBlinkInterval   = Ticks::fromMiliseconds(150);
 
 	        static constexpr UInt16 _flash1Pattern    = 0b0000000001001111;
 	        static constexpr UInt16 _flash2Pattern    = 0b0000000101001111;

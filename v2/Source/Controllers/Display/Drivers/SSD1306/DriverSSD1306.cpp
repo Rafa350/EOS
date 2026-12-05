@@ -22,7 +22,7 @@ export namespace eos {
     class DisplayDriver_SSD1306: public DisplayDriver {
     	private:
             DisplayDevice_SSD1306 * const _device;
-			DisplayBuffer_L1 * const _frameBuffer;
+			DisplayBuffer_L1 * const _buffer;
 
     	public:
             DisplayDriver_SSD1306(DisplayDevice_SSD1306 *device, DisplayBuffer_L1 *frameBuffer);
@@ -31,10 +31,10 @@ export namespace eos {
             void deinitialize() override;
             void enable() override;
             void disable() override;
-            Int16 getMaxX() const override { return _frameBuffer->getMaxX(); }
-            Int16 getMaxY() const override { return _frameBuffer->getMaxY(); }
-            Int16 getWidth() const override { return _frameBuffer->getWidth(); }
-            Int16 getHeight() const override { return _frameBuffer->getHeight(); };
+            Int16 getMaxX() const override { return _buffer->getMaxX(); }
+            Int16 getMaxY() const override { return _buffer->getMaxY(); }
+            Int16 getWidth() const override { return _buffer->getWidth(); }
+            Int16 getHeight() const override { return _buffer->getHeight(); };
 
             void clear(Color color) override;
             void setPixel(Int16 x, Int16 y, Color color) override;
@@ -48,7 +48,7 @@ export namespace eos {
     };
 
 
-    class DisplayDevice_SSD1306 {
+    class DisplayDevice_SSD1306: public NonCopyableClass {
         public:
             struct Command {
                 static constexpr UInt8 DISPLAY_ON          = 0xAF;
@@ -64,13 +64,10 @@ export namespace eos {
             void writeScript(const UInt8 *script, UInt32 scriptSize);
 
         public:
-            DisplayDevice_SSD1306(const DisplayDevice_SSD1306 &) = delete;
             virtual ~DisplayDevice_SSD1306() = default;
 
             virtual void writeCommand(const UInt8 *data, UInt32 dataSize) = 0;
             virtual void writeData(const UInt8 *data, UInt32 dataSize) = 0;
-
-            DisplayDevice_SSD1306 & operator = (const DisplayDevice_SSD1306 &) = delete;
     };
 
 

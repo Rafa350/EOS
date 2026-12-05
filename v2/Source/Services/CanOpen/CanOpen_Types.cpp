@@ -6,6 +6,14 @@ import Eos.Types;
 
 export namespace eos {
 
+	enum class NodeState {
+		initializing,
+		stop,
+		preOperational,
+		operational,
+		error
+	};
+
     using NodeID = UInt8;
 
 	class CobID {

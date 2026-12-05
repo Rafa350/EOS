@@ -31,7 +31,7 @@ FormsService::FormsService(
 void FormsService::addForm(
 	Form *form) {
 
-	_forms.pushFront(form);
+	_forms.addFirst(form);
 }
 
 

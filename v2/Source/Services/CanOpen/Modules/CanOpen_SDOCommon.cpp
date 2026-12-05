@@ -107,5 +107,6 @@ export namespace eos {
 		SdoDownloadSegmentResponse downloadSegmentResponse;
 		SdoAbortRequest abortRequest;
 	};
-	static_assert(sizeof(SdoFrame) == 8, "La trama SDO ha de fer 8 bytes");
+
+	static_assert(sizeof(SdoFrame) == 8, "La trama SDO ha de tenir un tamany de 8 bytes.");
 }

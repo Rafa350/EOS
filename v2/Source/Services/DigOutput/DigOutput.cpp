@@ -22,14 +22,14 @@ namespace eos {
     /// \brief Declaracio de les llistes
     ///
     using OutputList = IntrusiveForwardList<DigOutput, 0>;
-    using OutputListNode = IntrusiveForwardListNode<DigOutput, 0>;
+    using OutputListItem = IntrusiveForwardListItem<DigOutput, 0>;
 
     using PendingList = IntrusiveForwardList<DigOutput, 1>;
-    using PendingListNode = IntrusiveForwardListNode<DigOutput, 1>;
+    using PendingListItem = IntrusiveForwardListItem<DigOutput, 1>;
 
     /// \brief Clase que representa una sortida digital individual.
     ///
-    export class DigOutput: public OutputListNode, PendingListNode {
+    export class DigOutput: public OutputListItem, PendingListItem {
     	private:
     		UInt32 _tag;
 

@@ -10,4 +10,4 @@ target_sources(${TARGET_NAME}
         CanOpen_RemoteDict.impl.cpp
 )
 
-add_subdirectory("Protocols")
+add_subdirectory("Modules")

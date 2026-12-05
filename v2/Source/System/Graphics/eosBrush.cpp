@@ -1,12 +1,4 @@
-module;
-
-
-#include "eos.h"
-#include "eosAssert.h"
-
-
 export module Eos.System.Graphics.Brush;
-
 
 import Eos.System.Graphics.Color;
 import Eos.System.Graphics.ColorDefinitions;
@@ -44,20 +36,23 @@ export namespace eos {
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Constructor.
+using namespace eos;
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Constructor.
 ///
-eos::Brush::Brush() :
+Brush::Brush() :
 	_style(Style::null),
 	_color(Colors::transparent) {
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Constructor.
-/// \param    color: El color.
+/// ---------------------------------------------------------------------------
+/// @brief    Constructor.
+/// @param    color: El color.
 ///
-eos::Brush::Brush(
+Brush::Brush(
 	Color color):
 
 	_style(Style::solid),
@@ -65,11 +60,11 @@ eos::Brush::Brush(
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Constructor de copia.
-/// \param    brush: L'objecte a copiar.
+/// ---------------------------------------------------------------------------
+/// @brief    Constructor de copia.
+/// @param    brush: L'objecte a copiar.
 ///
-eos::Brush::Brush(
+Brush::Brush(
 	const Brush &brush) :
 
 	_style(brush._style),
@@ -77,12 +72,12 @@ eos::Brush::Brush(
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Operador d'asignacio.
-/// \param    brush: L'objecte a asignar.
-/// \return   El propi objecte.
+/// ---------------------------------------------------------------------------
+/// @brief    Operador d'asignacio.
+/// @param    brush: L'objecte a asignar.
+/// @return   El propi objecte.
 ///
-eos::Brush& eos::Brush::operator = (
+Brush& eos::Brush::operator = (
 	const Brush &brush) {
 
 	_style = brush._style;
@@ -92,12 +87,12 @@ eos::Brush& eos::Brush::operator = (
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Operador ==
-/// \param    brush: El operand
-/// \return   True si son iguals.
+/// ---------------------------------------------------------------------------
+/// @brief    Operador ==
+/// @param    brush: El operand
+/// @return   True si son iguals.
 ///
-bool eos::Brush::operator == (
+bool Brush::operator == (
 	const Brush &brush) const {
 
 	return
