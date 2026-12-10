@@ -1,0 +1,53 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "baseWindows",
+            "hidden": true,
+            "toolchainFile": "$env{USERPROFILE}/Documents/CMake/Toolchains/gcc-arm-none-eabi.cmake",
+            "generator": "Ninja"
+        },
+        {
+            "name": "base",
+            "inherits":"baseWindows",
+            "hidden": true,
+            "cacheVariables": {
+                "EOS_RTOS_NAME": "FreeRTOS"
+            }
+        },
+        {
+            "name": "F4base",
+            "inherits":"base",
+            "hidden": true,
+            "cacheVariables": {
+                "EOS_PLATFORM_NAME": "STM32F47",
+                "EOS_PLATFORM_ID": "STM32_F7",
+                "EOS_USE_GRAPHICS": "ON",
+                "EOS_COLOR_FORMAT": "rgb565",
+                "EOS_USE_DRIVER_RGBLTDC": "ON",
+                "EOS_USE_BUFFER_RGBLTDC": "ON",
+                "EOS_USE_DEVICE_GPIO": "ON",
+                "EOS_USE_DEVICE_UART": "ON",
+                "EOS_USE_DEVICE_SPI": "ON",
+                "EOS_USE_DEVICE_LTDC": "ON",
+                "EOS_USE_DEVICE_DMA2D": "ON"
+            }
+        },
+        {
+            "name": "Release STM32F7",
+            "inherits": "F4base",
+            "binaryDir": "${sourceDir}/CMake/Artifacts/Release STM32F7",
+            "cacheVariables":{
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "Debug STM32F7",
+            "inherits": "F4base",
+            "binaryDir": "${sourceDir}/CMake/Artifacts/Debug STM32F7",
+            "cacheVariables":{
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        }
+    ]
+}

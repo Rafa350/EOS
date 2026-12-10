@@ -51,14 +51,14 @@ export namespace eos {
 					_sp--;
 			}
 
-			/// @brief: Obte un item de la pila.
+			/// @brief: Obte una referencia al item superior de la pila.
 			/// @return: El item
 			///
 			ValueRef peek() {
 				return _container[_sp];
 			}
 
-			/// @brief: Obte un item de la pila.
+			/// @brief: Obte una referencia constant al item superior de la pila.
 			/// @return: El item.
 			///
 			ValueCRef peek() const {
@@ -98,18 +98,6 @@ export namespace eos {
 			UInt32 getCapacity() const {
 				return _capacity;
 			}
-	};
-
-
-	template <typename T_, UInt32 capacity_>
-	class FixedCapacityLifo: public Lifo<T_> {
-		private:
-			T_ _container[capacity_];
-
-		public:
-			FixedCapacityLifo() :
-				Lifo<T_>(_container, capacity_) {
-				}
 	};
 
 }

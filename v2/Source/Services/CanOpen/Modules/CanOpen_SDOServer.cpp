@@ -107,7 +107,7 @@ StdResult SDOServer::enableWriteRequestEvent(
     if (isActive())
         return StdErrorCode::errorState;
 
-    _writeRequestEventRaiser.enable(event);
+    _writeRequestEventRaiser.set(event, true);
     return StdErrorCode::ok;
 }
 

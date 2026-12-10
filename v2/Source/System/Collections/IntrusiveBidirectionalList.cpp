@@ -1,6 +1,7 @@
 export module Eos.System.Collections.IntrusiveBidirectionalList;
 
 import Eos.Concepts;
+import Eos.Types;
 
 
 export namespace eos {
@@ -11,12 +12,12 @@ export namespace eos {
     template <IsClass T_, unsigned tag_>
     class IntrusiveBidirectionalListItem {
         public:
-            using ValueType = T_;
-            using ValuePtr = ValueType*;
+            using ItemType = IntrusiveBidirectionalListItem<T_, tag_>;
+            using ItemPtr = ItemType*;
 
         private:
-            ValuePtr _next;
-            ValuePtr _prev;
+            ItemPtr _next;
+            ItemPtr _prev;
 
         public:
             IntrusiveBidirectionalListItem() :
@@ -28,20 +29,19 @@ export namespace eos {
     };
 
     template <IsClass T_, unsigned tag_>
-    class IntrusiveBidirectionalList final {
+    class IntrusiveBidirectionalList final: public NonCopyableClass {
         public:
             using ValueType = T_;
             using ValuePtr = ValueType*;
+            using ItemType = IntrusiveBidirectionalListItem<T_, tag_>;
+            using ItemPtr = ItemType*;
 
         private:
-            ValuePtr _first;
-            ValuePtr _last;
+            ItemPtr _first;
+            ItemPtr _last;
 
         public:
             IntrusiveBidirectionalList();
-            IntrusiveBidirectionalList(const IntrusiveBidirectionalList &other) = delete;
-
-            IntrusiveBidirectionalList& operator = (const IntrusiveBidirectionalList &other) = delete;
 
             void addFirst(ValuePtr item);
             void addLast(ValuePtr item);

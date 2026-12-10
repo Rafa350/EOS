@@ -1,11 +1,9 @@
 module;
 
-
 #include "hardware.h"
 
 
 export module Eos.Hardware.GPIO;
-
 
 export import Eos.Hardware.GPIO.__TYPES;
 

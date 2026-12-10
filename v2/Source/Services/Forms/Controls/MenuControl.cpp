@@ -3,6 +3,8 @@ export module Eos.Services.Forms.Controls.Menu;
 import Eos.Callbacks;
 import Eos.Math;
 import Eos.Services.Forms;
+import Eos.Services.Forms.InputVisual;
+import Eos.System.Collections.Lifo;
 import Eos.System.Graphics;
 import Eos.System.Graphics.Color;
 import Eos.System.Graphics.ColorDefinitions;
@@ -13,7 +15,7 @@ export namespace eos {
 
 	 class MenuControl: public Control {
     	private:
-    		constexpr static UInt32 _dataStackSize = 5;
+    		constexpr static UInt32 _dataStackSize = 4;
     		constexpr static UInt16 _menuTitleHeight = 12;
     		constexpr static UInt16 _itemTitleHeight = 12;
 
@@ -24,6 +26,7 @@ export namespace eos {
     			UInt8 firstVisibleItem;
     			UInt8 numItems;
     		};
+			using DataStack = Lifo<Data>;
 
     	public:
     		enum class NotifyEventID {
@@ -41,21 +44,22 @@ export namespace eos {
     			};
     		};
     		using INotifyEvent = ICallbackP2<MenuControl*, NotifyEventArgs*>;
-    		template <typename Instance_> using NotifyEvent = eos::CallbackP2<Instance_, MenuControl*, NotifyEventArgs*>;
+    		template <typename Instance_> using NotifyEvent = CallbackP2<Instance_, MenuControl*, NotifyEventArgs*>;
 
     		struct CommandEventArgs {
     			UInt8 command;
     		};
     		using ICommandEvent = ICallbackP2<MenuControl*, CommandEventArgs*>;
-    		template <typename Instance_> using CommandEvent = eos::CallbackP2<Instance_, MenuControl*, CommandEventArgs*>;
+    		template <typename Instance_> using CommandEvent = CallbackP2<Instance_, MenuControl*, CommandEventArgs*>;
 
         private:
     		Color _textColor;
             Color _selectedTextColor;
             Color _selectedBackgroundColor;
             const UInt8 *_descriptor;
-            Data _dataStack[_dataStackSize];
-            UInt8 _dataLevel;
+			Data _data;
+            Data _dataStackContainer[_dataStackSize];
+			DataStack _dataStack;
             UInt8 _visibleItems;
             INotifyEvent *_notifyEvent;
             ICommandEvent *_commandEvent;
@@ -75,7 +79,7 @@ export namespace eos {
             bool requestText(UInt8 id, const char *&text, UInt8 &length);
 
         protected:
-            void onMessage(FormMessage &message) override;
+            void onKeyboard(KeyboardContext *context) override;
             void onRender(Graphics *graphics) override;
             void onPropertyChanged(void *property) override;
             virtual void onCommand(UInt8 id);
@@ -113,7 +117,7 @@ export namespace eos {
 using namespace eos;
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Contructor.
 /// @param    position: La posicio.
 /// @param    size: El tamany.
@@ -129,20 +133,20 @@ MenuControl::MenuControl(
     _selectedTextColor {Colors::black},
 	_selectedBackgroundColor {Colors::white},
 	_descriptor {descriptor},
+	_dataStack {_dataStackContainer, _dataStackSize},
 	_notifyEvent {nullptr},
 	_commandEvent {nullptr} {
 
-	_dataLevel = 0;
-	_dataStack[0].menuDescriptorIndex = 0;
-	_dataStack[0].numItems = getMenuNumItems(0);
-	_dataStack[0].selectedItem = 0;
-	_dataStack[0].firstVisibleItem = 0;
+	_data.menuDescriptorIndex = 0;
+	_data.numItems = getMenuNumItems(0);
+	_data.selectedItem = 0;
+	_data.firstVisibleItem = 0;
 
 	_visibleItems = (size.getHeight() - _menuTitleHeight) / _itemTitleHeight;
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Es crida quant un item ha estat activat.
 /// @brief    id: Identificador del item.
 ///
@@ -160,7 +164,7 @@ void MenuControl::onCommand(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Es crida quant un item ha estat seleccionat.
 ///
 void MenuControl::onItemSelected() {
@@ -176,34 +180,32 @@ void MenuControl::onItemSelected() {
 }
 
 
-/// ----------------------------------------------------------------------
-/// @brief    Procesa els missatges
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant hi ha que procesar un missatge
 /// @param    message: El missatge a processar.
 ///
-void MenuControl::onMessage(
-	FormMessage &message) {
+void MenuControl::onKeyboard(
+	KeyboardContext *context) {
 
-	switch (message.id) {
-		case FormMessageID::keyboard:
-			switch (message.keyboard.id) {
-				case KeyboardMessageID::up:
-					prev();
-					break;
-
-				case KeyboardMessageID::down:
-					next();
-					break;
-
-				case KeyboardMessageID::enter:
-					action();
-					break;
-
-				default:
-					Control::onMessage(message);
-			}
+	switch (context->type) {
+		case KeyType::up:
+			prev();
 			break;
 
-		case FormMessageID::selector:
+		case KeyType::down:
+			next();
+			break;
+
+		case KeyType::enter:
+			action();
+			break;
+
+		default:
+			Control::onKeyboard(context);
+			break;
+	}
+
+/*		case FormMessageID::selector:
 			switch (message.selector.id) {
 				case SelectorMessageID::inc:
 					next();
@@ -224,11 +226,11 @@ void MenuControl::onMessage(
 
 		default:
 			Control::onMessage(message);
-	}
+	}*/
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Procesa els canvis en una propietat.
 /// @param    ptr: Punter a la propietat que ha canviat.
 ///
@@ -239,7 +241,7 @@ void MenuControl::onPropertyChanged(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Renderitza la imatge del control.
 /// @param    graphics: L'objecte per dibuixar.
 ///
@@ -248,17 +250,15 @@ void MenuControl::onRender(
 
 	Control::onRender(graphics);
 
-	auto data = &_dataStack[_dataLevel];
-
 	UInt16 width = getSize().getWidth();
 
 	Text text;
-	text.setHorizontalAlign(eos::Text::HorizontalAlign::left);
+	text.setHorizontalAlign(Text::HorizontalAlign::left);
 	text.setForeground(Brush(_textColor));
 	text.setBackground(Brush(getBackgroundColor()));
 
-	auto menuTitleLength = getMenuTitleLength(data->menuDescriptorIndex);
-	auto menuTitle = getMenuTitle(data->menuDescriptorIndex);
+	auto menuTitleLength = getMenuTitleLength(_data.menuDescriptorIndex);
+	auto menuTitle = getMenuTitle(_data.menuDescriptorIndex);
 	text.setText(menuTitle, menuTitleLength);
 	graphics->paintText(
 		Rect(Point(2, 0), Size(width - 4, _menuTitleHeight)),
@@ -269,18 +269,18 @@ void MenuControl::onRender(
 		Point(width - 1, 10));
 
 	UInt16 y = _menuTitleHeight;
-	auto lastVisibleItem = data->firstVisibleItem + Math::min(data->numItems, _visibleItems) - 1;
-	for (auto item = data->firstVisibleItem; item <= lastVisibleItem; item++) {
+	auto lastVisibleItem = _data.firstVisibleItem + Math::min(_data.numItems, _visibleItems) - 1;
+	for (auto item = _data.firstVisibleItem; item <= lastVisibleItem; item++) {
 
-		auto itemDescriptorIndex = getMenuItemDescriptorIndex(data->menuDescriptorIndex, item);
+		auto itemDescriptorIndex = getMenuItemDescriptorIndex(_data.menuDescriptorIndex, item);
 
-		if (item == data->selectedItem)
+		if (item == _data.selectedItem)
 			graphics->paintRectangle(
 				Pen(_selectedBackgroundColor, 1),
 				Brush(_selectedBackgroundColor),
 				Rect(Point(2, y), Size(width - 4, _itemTitleHeight - 1)));
 
-		if (item == data->selectedItem) {
+		if (item == _data.selectedItem) {
 			text.setBackground(Brush(_selectedBackgroundColor));
 			text.setForeground(Brush(_selectedTextColor));
 		}
@@ -312,75 +312,66 @@ void MenuControl::onRender(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Selecciona el seguent item.
 ///
 void MenuControl::next() {
 
-	auto data = &_dataStack[_dataLevel];
-
-	if (data->selectedItem < data->numItems - 1) {
-		data->selectedItem++;
-        if (data->selectedItem >= data->firstVisibleItem + _visibleItems)
-            data->firstVisibleItem++;
+	if (_data.selectedItem < _data.numItems - 1) {
+		_data.selectedItem++;
+        if (_data.selectedItem >= _data.firstVisibleItem + _visibleItems)
+            _data.firstVisibleItem++;
         onItemSelected();
 	}
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Delecciona l'anterior item.
 ///
 void MenuControl::prev() {
 
-	auto data = &_dataStack[_dataLevel];
-
-	if (data->selectedItem > 0) {
-		data->selectedItem--;
-		if (data->selectedItem < data->firstVisibleItem)
-			data->firstVisibleItem--;
+	if (_data.selectedItem > 0) {
+		_data.selectedItem--;
+		if (_data.selectedItem < _data.firstVisibleItem)
+			_data.firstVisibleItem--;
         onItemSelected();
 	}
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Selecciona el primer item.
 ///
 void MenuControl::first() {
 
-	auto data = &_dataStack[_dataLevel];
-
-	if (data->selectedItem != 0) {
-		data->selectedItem = 0;
-		data->firstVisibleItem = 0;
+	if (_data.selectedItem != 0) {
+		_data.selectedItem = 0;
+		_data.firstVisibleItem = 0;
         onItemSelected();
 	}
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Selecciona l'ultim.
 ///
 void MenuControl::last() {
 
-	auto data = &_dataStack[_dataLevel];
-
-	if (data->selectedItem != (data->numItems - 1)) {
-		data->selectedItem = data->numItems - 1;
-		data->firstVisibleItem = data->numItems - _visibleItems;
+	if (_data.selectedItem != (_data.numItems - 1)) {
+		_data.selectedItem = _data.numItems - 1;
+		_data.firstVisibleItem = _data.numItems - _visibleItems;
         onItemSelected();
 	}
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Selecciona el item actual.
 ///
 void MenuControl::action() {
 
-    auto data = &_dataStack[_dataLevel];
-    auto itemDescriptorIndex = getMenuItemDescriptorIndex(data->menuDescriptorIndex, data->selectedItem);
+    auto itemDescriptorIndex = getMenuItemDescriptorIndex(_data.menuDescriptorIndex, _data.selectedItem);
 
     switch (getItemType(itemDescriptorIndex)) {
         case 0x00: // commandItem
@@ -388,24 +379,24 @@ void MenuControl::action() {
             break;
 
         case 0x01: // menuItem
-            if (_dataLevel < (_dataStackSize - 1)) {
-                _dataLevel++;
+            if (!_dataStack.isFull()) {
+                _dataStack.push(_data);
 
                 auto menuDescriptorIndex = getItemSubMenuDescriptorIndex(itemDescriptorIndex);
 
-                auto data = &_dataStack[_dataLevel];
-                data->menuDescriptorIndex = menuDescriptorIndex;
-                data->numItems = getMenuNumItems(menuDescriptorIndex);
-                data->firstVisibleItem = 0;
-                data->selectedItem = 0;
+                _data.menuDescriptorIndex = menuDescriptorIndex;
+                _data.numItems = getMenuNumItems(menuDescriptorIndex);
+                _data.firstVisibleItem = 0;
+                _data.selectedItem = 0;
 
                 onItemSelected();
             }
             break;
 
         case 0x02: // backItem
-            if (_dataLevel > 0) {
-                _dataLevel--;
+            if (!_dataStack.isEmpty()) {
+                _data = _dataStack.peek();
+				_dataStack.pop();
                 onItemSelected();
             }
             break;
@@ -413,7 +404,7 @@ void MenuControl::action() {
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Reclama un text asociat a un item. La solicitut es fa
 ///           per mitja de l'event 'requestText'
 /// @param    id: Identificador del item.
@@ -452,7 +443,7 @@ bool MenuControl::requestText(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el titol d'un menu.
 /// @param    menuDescriptorIndex: El index del descriptor del menu.
 /// @return   Punter a la cadena.
@@ -464,7 +455,7 @@ const char* MenuControl::getMenuTitle(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte la longitut del titol d'un menu.
 /// @param    menuDescriptorIndex: El index del descriptor del menu.
 /// @return   La longitut.
@@ -476,7 +467,7 @@ UInt8 MenuControl::getMenuTitleLength(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el nombre d'items.
 /// @param    menuDescriptorIndex: El index del descriptor del menu.
 /// @return   El resultat
@@ -488,7 +479,7 @@ UInt8 MenuControl::getMenuNumItems(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el index del descriptor d'un item.
 /// @param    menuDescriptorIndex: El index del descriptor del menu.
 /// @param    item: El numero de item.
@@ -507,7 +498,7 @@ UInt16 MenuControl::getMenuItemDescriptorIndex(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el titol d'un item.
 /// @param    intemDescriptorIndex: El index del descriptor del item.
 /// @return   Punter a la cadena.
@@ -519,7 +510,7 @@ const char* MenuControl::getItemTitle(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte la longitut del titol d'un item.
 /// @param    itemDescriptorIndex: El index del descriptor del item.
 /// @return   La longitut.
@@ -532,7 +523,7 @@ UInt8 MenuControl::getItemTitleLength(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte tipus d'item.
 /// @param    itemOffset: El index del descriptor del item.
 /// @return   El tipus.
@@ -544,7 +535,7 @@ UInt8 MenuControl::getItemType(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el offset al submenu d'un item.
 /// @param    itemOffset: El index del descriptor del item.
 /// @return   El offset del submenu.
@@ -559,7 +550,7 @@ UInt16 MenuControl::getItemSubMenuDescriptorIndex(
 }
 
 
-/// ----------------------------------------------------------------------
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el ideitificador d'un item.
 /// @param    itemOffset: El offset del item.
 /// @return   El identitifacor.

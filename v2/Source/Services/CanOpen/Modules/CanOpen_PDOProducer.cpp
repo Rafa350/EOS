@@ -245,7 +245,7 @@ void PDOProducer::transmitPDO(
 				ok = entryId != CanOpenDictionary::invalidEntryId;
 				if (ok) {
 					switch (mapLength) {
-						case 1:
+						case sizeof(UInt8):
 							ok = (dataLen + sizeof(UInt8)) < sizeof(frame);
 							if (ok) {
 								UInt8 value;
@@ -257,7 +257,7 @@ void PDOProducer::transmitPDO(
 							}
 							break;
 
-						case 2:
+						case sizeof(UInt16):
 							ok = (dataLen + sizeof(UInt16)) < sizeof(frame);
 							if (ok) {
 								UInt16 value;
@@ -270,7 +270,7 @@ void PDOProducer::transmitPDO(
 							}
 							break;
 
-						case 4:
+						case sizeof(UInt32):
 							ok = (dataLen + sizeof(UInt32)) < sizeof(frame);
 							if (ok) {
 								UInt32 value;

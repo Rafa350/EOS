@@ -1,12 +1,8 @@
-module;
-
-#include "eos.h"
-
-
 export module Eos.Services.Forms.Controls.Boolean;
 
 import Eos.Services.Forms;
 import Eos.System.Graphics;
+import Eos.Types;
 
 
 export namespace eos {

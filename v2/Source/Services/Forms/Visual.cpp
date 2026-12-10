@@ -1,8 +1,95 @@
-module Eos.Services.Forms;
+export module Eos.Services.Forms.Visual;
 
+import Eos.Services.Forms.PropertyObserver;
+import Eos.System.Collections.IntrusiveForwardList;
+import Eos.System.Core.Queue;
 import Eos.System.Graphics.Canvas;
 import Eos.System.Graphics.Point;
 import Eos.System.Graphics.Rect;
+import Eos.System.Graphics.Size;
+
+
+export namespace eos {
+
+	class Visual;
+
+    enum class FormMessageID {
+    	selector,
+		keyboard,
+		activated,
+		deactivated,
+		initialize
+    };
+
+    enum class SelectorMessageID {
+    	inc,
+		dec,
+		press,
+		release
+    };
+
+    enum class KeyboardMessageID {
+    	up,
+		down,
+		enter,
+    };
+
+    struct FormSelectorMessage {
+    	SelectorMessageID id;
+    };
+
+    struct FormKeyboardMessage {
+    	KeyboardMessageID id;
+    };
+
+    struct FormMessage {
+    	FormMessageID id;
+        Visual *target;
+    	union {
+    		FormSelectorMessage selector;
+    		FormKeyboardMessage keyboard;
+    	};
+    };
+	using FormsMessageQueue = Queue<FormMessage>;
+
+
+	using VisualList = IntrusiveForwardList<Visual, 0>;
+    using VisualListItem = IntrusiveForwardListItem<Visual, 0>;
+
+    class Visual: public VisualListItem, public PropertyObserver {
+    	private:
+    		Point _position;
+    		Size _size;
+    		Visual *_parent;
+    		VisualList _childs;
+            bool _renderPending;
+
+    	protected:
+            virtual void onAddChild(Visual *child);
+            virtual void onMessage(FormMessage &message);
+            virtual void onRender(Graphics *graphics);
+            virtual void onPropertyChanged(void *property);
+
+    	public:
+            Visual(const Point &position, const Size &size);
+
+            inline void setPosition(const Point &value) { setProperty(_position, value); }
+            inline void setSize(const Size &value) { setProperty(_size, value); }
+
+            inline Visual* getParent() const { return _parent; }
+            Visual *getRoot();
+            inline const Point& getPosition() const { return _position; }
+            inline const Size& getSize() const { return _size; }
+
+            bool isRenderPending() const;
+
+    		void addChild(Visual *visual);
+
+            void invalidate();
+            void message(FormMessage &message);
+    		void render(Graphics *graphics);
+    };
+}
 
 
 using namespace eos;
@@ -56,27 +143,33 @@ Visual *Visual::getRoot() {
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Procesa el missatge
+/// @brief    Es crida per procesar un missatge
 /// @param    message: El missatge.
 ///
 void Visual::onMessage(
 	FormMessage &message) {
 
+    // -----------------
+    // Accio per defecte
+    // -----------------
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Renderitza el visual.
+/// @brief    Es crida per renderitzar el visual.
 /// @param    graphic: L'objecte grafic per dibuixar.
 ///
 void Visual::onRender(
 	Graphics *graphics) {
 
+    // -----------------
+    // Accio per defecte
+    // -----------------
 }
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Procesa el canvi de valor de les propietats.
+/// @brief    Es crida quant canvia de valor d'una propietat.
 /// @param    property: La propietat.
 ///
 void Visual::onPropertyChanged(

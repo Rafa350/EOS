@@ -29,6 +29,9 @@ export namespace eos {
 
     /// \brief Superficie de dibuix.
     class Graphics {
+		private:
+			static constexpr UInt32 _stateStackSize = 10;
+
     	private:
     		struct State {
     			Int16 clipX1;
@@ -37,12 +40,13 @@ export namespace eos {
     			Int16 clipY2;
     			Transformation ct;
     		};
-    		using StateStack = FixedCapacityLifo<State, 10>;
+    		using StateStack = Lifo<State>;
 
         private:
             DisplayDriver *_driver;
-            StateStack _stack;
             State _state;
+			State _stateStackContainer[_stateStackSize];
+            StateStack _stateStack;
 
         public:
             Graphics(DisplayDriver *driver);

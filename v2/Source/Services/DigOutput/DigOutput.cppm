@@ -170,7 +170,7 @@ namespace eos {
             DigOutput *getOutput(UInt32 tag) const;
 
             void enableOutputChangedEvent(IOutputChangedEvent &event) {
-            	_outputChangedEventRaiser.enable(event);
+            	_outputChangedEventRaiser.set(event, true);
             }
             void disableOutputChangedEvent() {
             	_outputChangedEventRaiser.disable();

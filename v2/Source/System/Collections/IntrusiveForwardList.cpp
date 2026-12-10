@@ -1,6 +1,7 @@
 export module Eos.System.Collections.IntrusiveForwardList;
 
 import Eos.Concepts;
+import Eos.Types;
 
 
 export namespace eos {
@@ -14,11 +15,11 @@ export namespace eos {
     template <IsClass T_, unsigned tag_>
     class IntrusiveForwardListItem {
         public:
-            using ValueType = T_;
-            using ValuePtr = ValueType*;
+            using ItemType = IntrusiveForwardListItem<T_, tag_>;
+            using ItemPtr = ItemType*;
 
         private:
-            ValuePtr _next;
+            ItemPtr _next;
 
         public:
             IntrusiveForwardListItem() :
@@ -35,13 +36,14 @@ export namespace eos {
         public:
             using ValueType = T_;
             using ValuePtr = ValueType*;
-            using ValueRef = ValueType&;
+            using ItemType = IntrusiveForwardListItem<T_, tag_>;
+            using ItemPtr = ItemType*;
 
         private:
-            ValuePtr _item;
+            ItemPtr _item;
 
         public:
-            IntrusiveForwardListIterator(ValuePtr item) :
+            IntrusiveForwardListIterator(ItemPtr item) :
                 _item {item} {
             }
 
@@ -56,36 +58,37 @@ export namespace eos {
                 return iterator;
             }
 
-            ValuePtr operator *() const {
-                return _item;
+            inline ValuePtr operator *() const {
+                return static_cast<ValuePtr>(_item);
             }
 
-        friend bool operator == (const IntrusiveForwardListIterator &a, const IntrusiveForwardListIterator &b) {
-                return a._item == b._item;
+        friend bool operator == (const IntrusiveForwardListIterator &a,
+                const IntrusiveForwardListIterator &b) {
+            return a._item == b._item;
         }
 
-        friend bool operator != (const IntrusiveForwardListIterator &a, const IntrusiveForwardListIterator &b) {
+        friend bool operator != (const IntrusiveForwardListIterator &a,
+                const IntrusiveForwardListIterator &b) {
             return a._item != b._item;
         }
     };
 
 
     template <IsClass T_, unsigned tag_>
-    class IntrusiveForwardList final {
+    class IntrusiveForwardList final: public NonCopyableClass {
         public:
             using ValueType = T_;
             using ValuePtr = ValueType*;
+            using ItemType = IntrusiveForwardListItem<T_, tag_>;
+            using ItemPtr = ItemType*;
             using Iterator = IntrusiveForwardListIterator<T_, tag_>;
             using CIterator = const IntrusiveForwardListIterator<T_, tag_>;
 
         private:
-            ValuePtr _first;
+            ItemPtr _first;
 
         public:
             IntrusiveForwardList();
-            IntrusiveForwardList(const IntrusiveForwardList &other) = delete;
-
-            IntrusiveForwardList& operator = (const IntrusiveForwardList &other) = delete;
 
             void addFirst(ValuePtr item);
             void addAfter(ValuePtr afterElement, ValuePtr item);
@@ -94,36 +97,16 @@ export namespace eos {
             void removeFirst();
             void remove(ValuePtr item);
 
-            [[nodiscard]] ValuePtr first() const;
-            [[nodiscard]] ValuePtr next(ValuePtr item) const;
+            [[nodiscard]] inline ValuePtr first() const;
+            [[nodiscard]] inline ValuePtr next(ValuePtr item) const;
 
-            [[nodiscard]] bool isEmpty() const;
+            [[nodiscard]] inline bool isEmpty() const;
+            [[nodiscard]] bool contains(ValuePtr item) const;
 
-            bool contains(ValuePtr item) const {
-                auto n = _first;
-                while (n != nullptr) {
-                    if (n == item)
-                        return true;
-                    n = n->_next;
-                }
-                return false;
-            }
-
-            Iterator begin() {
-                return Iterator(_first);
-            }
-
-            CIterator begin() const {
-                return CIterator(_first);
-            }
-
-            constexpr Iterator end() {
-                return Iterator(nullptr);
-            }
-
-            constexpr CIterator end() const {
-                return CIterator(nullptr);
-            }
+            inline Iterator begin();
+            inline CIterator begin() const;
+            inline Iterator end();
+            inline CIterator end() const;
     };
 }
 
@@ -165,7 +148,7 @@ template <IsClass T_, unsigned tag_>
 void IntrusiveForwardList<T_, tag_>::addFirst(
     ValuePtr item) {
 
-    item->_next = _first;
+    static_cast<ItemPtr>(item)->_next = _first;
     _first = item;
 }
 
@@ -211,7 +194,7 @@ template <IsClass T_, unsigned tag_>
 void IntrusiveForwardList<T_, tag_>::remove(
     ValuePtr item) {
 
-    ValuePtr p = nullptr;
+    ItemPtr p = nullptr;
     for (auto n = _first; n != nullptr; n = n->_next) {
         if (n == item) {
             if (p == nullptr)
@@ -227,6 +210,27 @@ void IntrusiveForwardList<T_, tag_>::remove(
 
 
 /// ---------------------------------------------------------------------------
+/// @brief    Comprova eioo un item pertany a la llista.
+/// @tparam   T_: El tipus del item.
+/// @tparam   tag_: El tag.
+/// @param    item: El item a comprovar.
+/// @return   El resultat de la comprovacio.
+
+template <IsClass T_, unsigned tag_>
+bool IntrusiveForwardList<T_, tag_>::contains(
+    ValuePtr item) const {
+
+    auto current = _first;
+    while (current != nullptr) {
+        if (current == item)
+            return true;
+        current = current->_next;
+    }
+    return false;
+}
+
+
+/// ---------------------------------------------------------------------------
 /// @brief    Obte el primer item de la llista.
 /// @tparam   T_: El tipus de l'item.
 /// @tparam   tag_: Etiqueta per diferenciar tipus.
@@ -236,7 +240,7 @@ template <IsClass T_, unsigned tag_>
 IntrusiveForwardList<T_, tag_>::ValuePtr
         IntrusiveForwardList<T_, tag_>::first() const {
 
-    return _first;
+    return static_cast<ValuePtr>(_first);
 }
 
 
@@ -266,4 +270,60 @@ template <IsClass T_, unsigned tag_>
 bool IntrusiveForwardList<T_, tag_>::isEmpty() const {
 
     return _first == nullptr;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Obte un iterator.
+/// @tparam   T_: El tipus del item.
+/// @tparam   tag_: El tag.
+/// @return   El iterator.
+///
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::Iterator
+        IntrusiveForwardList<T_, tag_>::begin() {
+
+    return Iterator(_first);
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Obte un iterator.
+/// @tparam   T_: El tipus del item.
+/// @tparam   tag_: El tag.
+/// @return   El iterator.
+///
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::CIterator
+        IntrusiveForwardList<T_, tag_>::begin() const {
+
+    return CIterator(_first);
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Obte un iterator.
+/// @tparam   T_: El tipus del item.
+/// @tparam   tag_: El tag.
+/// @return   El iterator.
+///
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::Iterator
+        IntrusiveForwardList<T_, tag_>::end() {
+
+    return Iterator(nullptr);
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Obte un iterator.
+/// @tparam   T_: El tipus del item.
+/// @tparam   tag_: El tag.
+/// @return   El iterator.
+///
+template <IsClass T_, unsigned tag_>
+IntrusiveForwardList<T_, tag_>::CIterator
+        IntrusiveForwardList<T_, tag_>::end() const {
+
+    return CIterator(nullptr);
 }

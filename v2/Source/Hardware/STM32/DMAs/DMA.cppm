@@ -50,7 +50,7 @@ export namespace eos::hardware::dma {
             StdResult waitForFinish(Ticks blockTime);
 
             void enableNotificationEvent(INotificationEvent &event) {
-                _notificationEventRaiser.enable(event);
+                _notificationEventRaiser.set(event, true);
             }
             void disableNotificationEvent() {
                 _notificationEventRaiser.disable();

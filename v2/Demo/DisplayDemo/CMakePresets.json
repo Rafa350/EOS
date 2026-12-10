@@ -26,11 +26,10 @@
                 "EOS_COLOR_FORMAT": "rgb565",
                 "EOS_USE_DRIVER_ILI9341LTDC": "ON",
                 "EOS_USE_BUFFER_RGBLTDC": "ON",
-                "EOS_USE_DEVICE_GPIO": "ON",
-                "EOS_USE_DEVICE_UART": "ON",
-                "EOS_USE_DEVICE_SPI": "ON",
-                "EOS_USE_DEVICE_LTDC": "ON",
-                "EOS_USE_DEVICE_DMA2D": "ON"
+                "EOS_HARDWARE_DMA2D": "ON",
+                "EOS_HARDWARE_GPIO": "ON",
+                "EOS_HARDWARE_LTDC": "ON",
+                "EOS_HARDWARE_SPI": "ON"
             }
         },
         {

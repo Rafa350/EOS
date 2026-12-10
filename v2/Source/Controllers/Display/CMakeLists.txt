@@ -1,8 +1,8 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        Display.cpp
+        Display.cppm
     PUBLIC
-        Display_Buffer.impl.cpp
+        Display_Buffer.cpp
 )
 
 add_subdirectory("Drivers")

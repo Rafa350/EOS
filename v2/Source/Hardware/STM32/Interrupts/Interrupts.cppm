@@ -12,43 +12,40 @@ import Eos.Types;
 
 namespace eos::hardware::interrupts::internal  {
 
-    namespace hidden {
-
-        // Prioritat de la interrupcio
-        //
-        enum class Priority_Type1 {p0, p1, p2, p3};
-        enum class Priority_Type2 {p0, p1, p2, p3, p4, p5, p6, p7, p8,
-                                   p9, p10, p11, p12, p13, p14, p15};
-        using Priority_G0xx = Priority_Type1;
-        using Priority_F4xx = Priority_Type2;
+    // Prioritat de la interrupcio
+    //
+    enum class Priority_Type1 {p0, p1, p2, p3};
+    enum class Priority_Type2 {p0, p1, p2, p3, p4, p5, p6, p7, p8,
+                                p9, p10, p11, p12, p13, p14, p15};
+    using Priority_G0xx = Priority_Type1;
+    using Priority_F4xx = Priority_Type2;
 
 
-        // Sub prioritat de la interrrupcio
-        //
-        enum class SubPriority_Type1 {sp0};
-	    enum class SubPriority_Type2 {sp0, sp1, sp2, sp3};
-        using SubPriority_G0xx = SubPriority_Type1;
-        using SubPriority_F4xx = SubPriority_Type2;
+    // Sub prioritat de la interrrupcio
+    //
+    enum class SubPriority_Type1 {sp0};
+    enum class SubPriority_Type2 {sp0, sp1, sp2, sp3};
+    using SubPriority_G0xx = SubPriority_Type1;
+    using SubPriority_F4xx = SubPriority_Type2;
 
 
-        template <PlatformID platformId_>
-        struct PlatformTraits {
-        };
+    template <PlatformID platformId_>
+    struct PlatformTraitsX {
+    };
 
-        template <>
-        struct PlatformTraits<PlatformID::STM32_F429_ZI> {
-    		using Priority = Priority_F4xx;
-            using SubPriority = SubPriority_F4xx;
-        };
+    template <>
+    struct PlatformTraitsX<PlatformID::STM32_F429_ZI> {
+        using Priority = Priority_F4xx;
+        using SubPriority = SubPriority_F4xx;
+    };
 
-        template <>
-        struct PlatformTraits<PlatformID::STM32_G0B1_RE> {
-    		using Priority = Priority_G0xx;
-            using SubPriority = SubPriority_G0xx;
-        };
-    }
+    template <>
+    struct PlatformTraitsX<PlatformID::STM32_G0B1_RE> {
+        using Priority = Priority_G0xx;
+        using SubPriority = SubPriority_G0xx;
+    };
 
-    using PlatformTraits = hidden::PlatformTraits<Platform::id>;
+    using PlatformTraits = PlatformTraitsX<Platform::id>;
 
 }
 

@@ -19,10 +19,27 @@ Control::Control(
     const Point &position,
     const Size &size):
 
-	Visual {position, size},
+	InputVisual {position, size},
 	_backgroundColor {Colors::black},
 	_borderColor {Colors::white},
 	_borderThickness {1} {
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida per procesar un missatge
+/// @param    message: El missatge.
+///
+void Control::onMessage(
+	FormMessage &message) {
+
+	switch (message.id) {
+
+		default:
+			InputVisual::onMessage(message);
+			break;
+	}
+
 }
 
 

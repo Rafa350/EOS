@@ -26,7 +26,7 @@ DigInputService::~DigInputService() {
     CriticalSection::enter();
 
 	while (!_inputs.isEmpty()) {
-		auto input = _inputs.getFirst();
+		auto input = _inputs.first();
 		_inputs.remove(input);
 		delete input;
 	}
@@ -42,7 +42,7 @@ DigInputService::~DigInputService() {
 void DigInputService::enableInputChangedEvent(
 	IInputChangedEvent &event) {
 
-	_inputChangedEventRaiser.enable(event);
+	_inputChangedEventRaiser.set(event, true);
 }
 
 
@@ -62,7 +62,7 @@ void DigInputService::disableInputChangedEvent() {
 void DigInputService::enableBeforeScanEvent(
 	IBeforeScanEvent &event) {
 
-	_beforeScanEventRaiser.enable(event);
+	_beforeScanEventRaiser.set(event, true);
 }
 
 
@@ -129,7 +129,7 @@ DigInput * eos::DigInputService::addInput(
     auto input = new DigInputImpl(drv, tag);
 
     CriticalSection::enter();
-	_inputs.pushFront(input);
+	_inputs.addFirst(input);
     CriticalSection::exit();
 
     return input;

@@ -1,7 +1,7 @@
 export module Eos.Events;
 
-
 import Eos.Callbacks;
+import Eos.Concepts;
 
 
 export namespace eos {
@@ -27,8 +27,16 @@ export namespace eos {
 				_event {&event} {
 			}
 
-			inline void enable(IEvent &event) {
+			inline void set(IEvent &event) {
 				_event = &event;
+			}
+
+			inline void set(IEvent &event, bool enabled) {
+				_event = &event;
+			}
+
+			inline void enable() {
+
 			}
 
 			inline void disable() {
@@ -36,10 +44,11 @@ export namespace eos {
 			}
 
 			inline void raise(Sender_ *sender, Args_ *args) const {
-				_event->execute(sender, args);
+				if (isEnabled())
+					_event->execute(sender, args);
 			}
 
-			inline bool isEnabled() const {
+			[[nodiscard]] inline bool isEnabled() const {
 				return _event != nullptr;
 			}
 
@@ -52,3 +61,6 @@ export namespace eos {
 			}
 	};
 }
+
+
+using namespace eos;

@@ -2,7 +2,6 @@ target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
         CanOpen.cpp
         CanOpenDictionary.cpp
-        CanOpenProtocol.cpp
         CanOpen_Types.cpp
     PUBLIC
         CanOpen_IO.impl.cpp

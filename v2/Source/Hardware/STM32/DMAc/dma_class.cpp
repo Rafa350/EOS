@@ -141,7 +141,7 @@ export namespace eos::hardware::dma {
             StdResult deinitialize();
 
             void enableNotificationEvent(INotificationEvent &event) {
-                _notificationEventRaiser.enable(event);
+                _notificationEventRaiser.set(event, true);
             }
             void disableNotificationEvent() {
                 _notificationEventRaiser.disable();

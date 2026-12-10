@@ -10,7 +10,6 @@ export import Eos.Services.CanOpen.Module;
 
 import Eos.Concepts;
 import Eos.Services.CanOpen._Types;
-import Eos.Services.CanOpen.Protocol;
 import Eos.Services.CanOpen.SDOCommon;
 import Eos.Result;
 import Eos.Types;
@@ -388,7 +387,7 @@ StdResult SDOClient::downloadExpeditedResponse(
 StdResult SDOClient::downloadSegmentResponse(
     const SdoDownloadSegmentResponse *response) {
 
-    UInt32 dataSize = _txContext.ptrEnd - _txContext.ptr;
+    /*UInt32 dataSize = _txContext.ptrEnd - _txContext.ptr;
     if (dataSize > 0) {
 
         UInt8 request[8];
@@ -410,7 +409,7 @@ StdResult SDOClient::downloadSegmentResponse(
 
         if (dataSize < 8)
             _state = State::idle;
-    }
+    }*/
 
     return StdErrorCode::error;
 }

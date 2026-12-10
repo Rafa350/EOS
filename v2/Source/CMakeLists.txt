@@ -6,15 +6,15 @@ target_sources(${TARGET_NAME}
         Callbacks.cpp
         Concepts.cpp
         Events.cpp
-        Math.cpp
-        Platform.cpp
+        Math.cppm
+        Platform.cppm
         Result.cpp
-        Toolchain.cpp
-        Types.cpp
+        Toolchain.cppm
+        Types.cppm
 )
 
-add_subdirectory("Controllers")
 add_subdirectory("Hardware")
+add_subdirectory("Controllers")
 add_subdirectory("Services")
 add_subdirectory("StartUp")
 add_subdirectory("System")

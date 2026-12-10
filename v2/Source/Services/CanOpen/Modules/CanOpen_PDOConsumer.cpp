@@ -23,10 +23,19 @@ export namespace eos {
 			template <typename Instance_> using PDOReceivedEvent = PDOReceivedEventRaiser::Event<Instance_>;
 
         private:
+            enum class State {
+                stop,
+                active
+            };
+
+        private:
             CanOpenDictionary * const _dictionary;
+            State _state;
             PDOReceivedEventRaiser _pdoReceivedEventRaiser;
 
         protected:
+            StdResult onActivate() override;
+            StdResult onDeactivate() override;
             StdResult onProcessFrame(CobID cobId, const UInt8 *frame, UInt32 frameSize) override;
 
         public:
@@ -50,7 +59,8 @@ using namespace eos;
 PDOConsumer::PDOConsumer(
     CanOpenDictionary *dictionary):
 
-    _dictionary {dictionary} {
+    _dictionary {dictionary},
+    _state {State::stop} {
 
 }
 
@@ -62,7 +72,34 @@ PDOConsumer::PDOConsumer(
 StdResult PDOConsumer::enablePDOReceivedEvent(
     IPDOReceivedEvent &event) {
 
-    _pdoReceivedEventRaiser.enable(event);
+    if (isActive())
+        return StdErrorCode::errorState;
+
+    _pdoReceivedEventRaiser.set(event, true);
+    return StdErrorCode::ok;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida per activar el modul.
+/// @return   El resultat de l'operacio.
+///
+StdResult PDOConsumer::onActivate() {
+
+    _state = State::active;
+
+    return StdErrorCode::ok;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida per desactivar el modul.
+/// @return   El resultat de l'operacio.
+///
+StdResult PDOConsumer::onDeactivate() {
+
+    _state = State::stop;
+
     return StdErrorCode::ok;
 }
 
@@ -73,7 +110,7 @@ StdResult PDOConsumer::enablePDOReceivedEvent(
 ///
 bool PDOConsumer::isActive() const {
 
-    return true;
+    return _state == State::active;
 }
 
 

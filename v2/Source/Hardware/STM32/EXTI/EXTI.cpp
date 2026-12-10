@@ -113,7 +113,7 @@ export namespace eos::hardware::exti {
             void deinitialize();
 
             inline void enableNotificationEvent(INotificationEvent &event) {
-                _erNotification.enable(event);
+                _erNotification.set(event, true);
             }
             inline void disableNotificationEvent() {
                 _erNotification.disable();

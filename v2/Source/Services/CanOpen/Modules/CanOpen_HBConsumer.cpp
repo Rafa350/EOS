@@ -77,7 +77,7 @@ StdResult HBConsumer::enableBeatReceivedEvent(
     if (isActive())
         return StdErrorCode::errorState;
 
-    _beatReceivedEventRaiser.enable(event);
+    _beatReceivedEventRaiser.set(event, true);
     return StdErrorCode::ok;
 }
 

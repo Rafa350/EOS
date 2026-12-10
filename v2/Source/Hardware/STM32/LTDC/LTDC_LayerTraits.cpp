@@ -13,7 +13,8 @@ export namespace eos::hardware::ltdc::internal {
 
 
     template <LTDCLayerID layerId_>
-    struct LayerTraits;
+    struct LayerTraits {
+    };
 
 #ifdef LTDC_Layer1_BASE
     template <>

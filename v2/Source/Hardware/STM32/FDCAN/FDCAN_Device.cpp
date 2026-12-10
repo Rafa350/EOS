@@ -331,7 +331,7 @@ export namespace eos::hardware::fdcan {
             }
 
             inline void enableNotificationEvent(INotificationEvent &event) {
-                _notificationEventRaiser.enable(event);
+                _notificationEventRaiser.set(event, true);
             }
             inline void disableNotificationEvent() {
                 _notificationEventRaiser.disable();

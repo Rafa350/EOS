@@ -135,7 +135,7 @@ export namespace eos::hardware::spi {
             StdResult deinitialize();
 
             inline void enableNotificationEvent(INotificationEvent &event) {
-                _notificationEventRaiser.enable(event);
+                _notificationEventRaiser.set(event, true);
             }
             inline void disableNotificationEvent() {
                 _notificationEventRaiser.disable();

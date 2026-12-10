@@ -1,14 +1,8 @@
-module;
-
-
-#include "eos.h"
-
-
 export module Eos.Services.Forms.Controls.Selection;
-
 
 import Eos.Services.Forms;
 import Eos.System.Graphics;
+import Eos.Types;
 
 
 export namespace eos {
@@ -16,8 +10,8 @@ export namespace eos {
 	class SelectionControl: public Control {
 		private:
 			const char **_values;
-			uint32_t _numValues;
-			uint32_t _index;
+			UInt32 _numValues;
+			UInt32 _index;
 
 		protected:
             void onMessage(FormMessage &message) override;
@@ -26,11 +20,11 @@ export namespace eos {
 		public:
             SelectionControl(const Point &position, const Size &size);
 
-            inline void setValues(const char **values, uint32_t numValues) {
+            inline void setValues(const char **values, UInt32 numValues) {
             	_numValues = numValues;
             	setProperty(_values, values);
             }
-            inline uint32_t getIndex() const {
+            inline UInt32 getIndex() const {
             	return _index;
             }
             inline const char* getValue() const {
@@ -50,7 +44,7 @@ SelectionControl::SelectionControl(
 	Control {position, size},
 	_values {nullptr},
 	_numValues {0},
-	_index {(uint32_t)-1} {
+	_index {(UInt32)-1} {
 
 
 }

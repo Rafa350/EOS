@@ -1,10 +1,12 @@
 export module Eos.Services.Forms;
 
+export import Eos.Services.Forms.Visual;
+
 import Eos.Callbacks;
 import Eos.Controllers.Display;
 import Eos.Services.Service;
-import Eos.System.Collections.IntrusiveForwardList;
-import Eos.System.Forms.PropertyObserver;
+import Eos.Services.Forms.InputVisual;
+import Eos.Services.Forms.PropertyObserver;
 import Eos.System.Graphics;
 import Eos.System.Graphics.Color;
 import Eos.System.Core.Queue;
@@ -16,51 +18,6 @@ import Eos.Types;
 export namespace eos {
 
     class Form;
-    class Visual;
-
-
-    using VisualList = IntrusiveForwardList<Visual, 0>;
-    using VisualListItem = IntrusiveForwardListItem<Visual, 0>;
-
-
-    enum class FormMessageID {
-    	selector,
-		keyboard,
-		activated,
-		deactivated,
-		initialize
-    };
-
-    enum class SelectorMessageID {
-    	inc,
-		dec,
-		press,
-		release
-    };
-
-    enum class KeyboardMessageID {
-    	up,
-		down,
-		enter,
-    };
-
-    struct FormSelectorMessage {
-    	SelectorMessageID id;
-    };
-
-    struct FormKeyboardMessage {
-    	KeyboardMessageID id;
-    };
-
-    struct FormMessage {
-    	FormMessageID id;
-    	Visual *target;
-    	union {
-    		FormSelectorMessage selector;
-    		FormKeyboardMessage keyboard;
-    	};
-    };
-
 
     class FormsService: public Service {
         private:
@@ -69,13 +26,10 @@ export namespace eos {
     		constexpr static Task::Priority _servicePriority = Task::Priority::low;
 
         private:
-    		using MessageQueue = Queue<FormMessage>;
-
-        private:
             DisplayDriver * const _drvDisplay;
             VisualList  _forms;
             Form *_activeForm;
-            MessageQueue _messageQueue;
+            FormsMessageQueue _messageQueue;
 
         protected:
 			void onExecute() override;
@@ -97,48 +51,18 @@ export namespace eos {
     };
 
 
-    class Visual: public VisualListItem, public PropertyObserver {
-    	private:
-    		Point _position;
-    		Size _size;
-    		Visual *_parent;
-    		VisualList _childs;
-            bool _renderPending;
+    class RenderContext {
 
-    	protected:
-            virtual void onAddChild(Visual *child);
-            virtual void onMessage(FormMessage &message);
-            virtual void onRender(Graphics *graphics);
-            virtual void onPropertyChanged(void *property);
-
-    	public:
-            Visual(const Point &position, const Size &size);
-
-            inline void setPosition(const Point &value) { setProperty(_position, value); }
-            inline void setSize(const Size &value) { setProperty(_size, value); }
-
-            inline Visual* getParent() const { return _parent; }
-            Visual *getRoot();
-            inline const Point& getPosition() const { return _position; }
-            inline const Size& getSize() const { return _size; }
-
-            bool isRenderPending() const;
-
-    		void addChild(Visual *visual);
-
-            void invalidate();
-            void message(FormMessage &message);
-    		void render(Graphics *graphics);
     };
 
-
-    class Control: public Visual {
+    class Control: public InputVisual {
         private:
             Color _backgroundColor;
             Color _borderColor;
             Int16 _borderThickness;
 
         protected:
+            void onMessage(FormMessage &message) override;
             void onPropertyChanged(void *property) override;
             void onRender(Graphics *graphics) override;
 

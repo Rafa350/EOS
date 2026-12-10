@@ -21,7 +21,8 @@ using namespace eos;
 Graphics::Graphics(
     DisplayDriver *driver) :
 
-    _driver(driver) {
+    _driver(driver),
+	_stateStack {_stateStackContainer, _stateStackSize} {
 
 	resetClip();
 	resetTransformation();
@@ -65,8 +66,8 @@ void Graphics::resetTransformation() {
 ///
 void Graphics::push() {
 
-	if (!_stack.isFull())
-		_stack.push(_state);
+	if (!_stateStack.isFull())
+		_stateStack.push(_state);
 }
 
 
@@ -75,9 +76,9 @@ void Graphics::push() {
 ///
 void Graphics::pop() {
 
-	if (!_stack.isEmpty()) {
-		_state = _stack.peek();
-		_stack.pop();
+	if (!_stateStack.isEmpty()) {
+		_state = _stateStack.peek();
+		_stateStack.pop();
 	}
 }
 

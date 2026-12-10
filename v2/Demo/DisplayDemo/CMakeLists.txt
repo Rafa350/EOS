@@ -17,6 +17,7 @@ set(TARGET_NAME "DisplayDemo")
 set(ROOT_DIR ${CMAKE_SOURCE_DIR})
 set(EOS_DIR ${ROOT_DIR}/Libraries/EOS/Source)
 set(LIB_DIR ${ROOT_DIR}/Libraries/EOS/Library/STM32F4)
+set(LNK_DIR ${ROOT_DIR}/Linker)
 
 
 set(CPU_PARAMETERS
@@ -61,9 +62,11 @@ target_compile_definitions(${TARGET_NAME} PRIVATE
     EOS_COLOR_FORMAT=${EOS_COLOR_FORMAT}
 )
 
+set(LINKER_SCRIPT ${LNK_DIR}/${EOS_PLATFORM_NAME}_FLASH.ld)
+set_property(TARGET ${TARGET_NAME} APPEND PROPERTY LINK_DEPENDS "${LINKER_SCRIPT}")
 target_link_options(${TARGET_NAME} PRIVATE
     ${CPU_PARAMETERS}
-    -T${ROOT_DIR}/Build/STM32G0B1KC_FLASH.ld
+    -T${LINKER_SCRIPT}
     -Wl,--cref
     -Wl,-Map=${TARGET_NAME}.map
     -Wl,--gc-sections
@@ -76,12 +79,12 @@ target_include_directories(${TARGET_NAME} PRIVATE
     Application/Include/STM32F4
     Libraries/EOS/Source/Hardware
     Libraries/EOS/Include
-    Libraries/EOS/Library/STM32F4/CMSIS_DEVICE/Include
-    Libraries/EOS/Library/STM32F4/CMSIS_CORE/Include
-    Libraries/EOS/Library/STM32F4/HAL/Inc
-    Libraries/EOS/Library/STM32F4/FreeRTOS/Include
-    Libraries/EOS/Library/STM32F4/FreeRTOS/portable/GCC/ARM_CM4F
-    Libraries/EOS/Library/STM32F4/FreeRTOS/CMSIS_RTOS_V2
+    ${LIB_DIR}/CMSIS_DEVICE/Include
+    ${LIB_DIR}/CMSIS_CORE/Include
+    ${LIB_DIR}/HAL/Inc
+    ${LIB_DIR}/FreeRTOS/Include
+    ${LIB_DIR}/FreeRTOS/portable/GCC/ARM_CM4F
+    ${LIB_DIR}/FreeRTOS/CMSIS_RTOS_V2
 )
 
 target_sources(${TARGET_NAME} PRIVATE

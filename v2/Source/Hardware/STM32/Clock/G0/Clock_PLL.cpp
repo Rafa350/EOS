@@ -19,7 +19,7 @@ static_assert(platformCheck("STM32G0B1xx"));
 /// ---------------------------------------------------------------------------
 /// @brief    Activa el PLL
 ///
-void Clock_PLL<hidden::PLLType::g0>::enablePLL() {
+void Clock_PLL<PLL_Type::g0>::enablePLL() {
 
 	Bits::set(RCC->CR, RCC_CR_PLLON);
 	while (!Bits::isSet(RCC->CR, RCC_CR_PLLRDY))
@@ -30,7 +30,7 @@ void Clock_PLL<hidden::PLLType::g0>::enablePLL() {
 /// ---------------------------------------------------------------------------
 /// @brief    Desactiva el PLL
 ///
-void Clock_PLL<hidden::PLLType::g0>::disablePLL() {
+void Clock_PLL<PLL_Type::g0>::disablePLL() {
 
 	Bits::clear(RCC->CR, RCC_CR_PLLON);
 	while (Bits::isSet(RCC->CR, RCC_CR_PLLRDY))
@@ -47,7 +47,7 @@ void Clock_PLL<hidden::PLLType::g0>::disablePLL() {
 /// @brief    Comprova si el PLL esta actiu.
 /// \return   True si esta actiu, false en cas contrari.
 ///
-bool Clock_PLL<hidden::PLLType::g0>::isPLLEnabled() {
+bool Clock_PLL<PLL_Type::g0>::isPLLEnabled() {
 
     return (Bits::isSet(RCC->CR, RCC_CR_PLLON) &&
     		Bits::isSet(RCC->CR, RCC_CR_PLLRDY));
@@ -64,7 +64,7 @@ bool Clock_PLL<hidden::PLLType::g0>::isPLLEnabled() {
 /// \param    divR: Factor de divisio de la sortida R
 /// \return   True si tot es correcte, false en cas contrari.
 ///
-bool Clock_PLL<hidden::PLLType::g0>::configurePLL(
+bool Clock_PLL<PLL_Type::g0>::configurePLL(
 	PLLsource source,
 	UInt32 multiplier,
 	UInt32 divider,

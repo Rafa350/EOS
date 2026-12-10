@@ -112,10 +112,10 @@ export namespace eos {
 			bool readU32(UInt16 index, UInt8 subIndex, UInt32 &value);
 
             inline void enableAccessEvent(IAccessEvent &event) {
-            	_accessEventRaiser.enable(event);
+            	_accessEventRaiser.set(event, true);
             }
             inline void enableChangedEvent(IChangedEvent &event) {
-            	_changedEventRaiser.enable(event);
+            	_changedEventRaiser.set(event, true);
             }
 	};
 }

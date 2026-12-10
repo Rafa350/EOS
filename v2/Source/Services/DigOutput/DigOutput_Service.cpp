@@ -30,7 +30,7 @@ DigOutput* eos::DigOutputService::addOutput(
     CriticalSection::enter();
 
     auto output = new DigOutputImpl(drv, tag);
-	_outputs.pushFront(output);
+	_outputs.addFirst(output);
 
     CriticalSection::exit();
 

@@ -1,10 +1,10 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        DigInput.cpp
+        DigInput.cppm
 )
 
 target_sources(${TARGET_NAME}
     PUBLIC
-        DigInput_Service.impl.cpp
-        DigInput_Input.impl.cpp
+        DigInput_Service.cpp
+        DigInput_Input.cpp
 )

@@ -2,6 +2,10 @@ module;
 
 #include "eos.h"
 
+#ifndef EOS_PLATFORM_ID
+    #error "Undefined EOS_PLATFOTM_ID."
+#endif
+
 
 export module Eos.Platform;
 
@@ -41,20 +45,14 @@ namespace eos {
     };
 
 
-#ifdef EOS_PLATFORM_ID
-    constexpr PlatformID currentPlatformId = PlatformID::EOS_PLATFORM_ID;
-#else
-    error "Unknown platformm"
-#endif
-
     namespace internal {
 
         template <PlatformID id_>
-        struct PlatformTraits {
+        struct PlatformTraitsX {
         };
 
         template <>
-        struct PlatformTraits<PlatformID::STM32_F429_ZI> {
+        struct PlatformTraitsX<PlatformID::STM32_F429_ZI> {
             static constexpr PlatformID id                 = PlatformID::STM32_F429_ZI;
             static constexpr const char *deviceName        = "STM32F429ZI";
             static constexpr const char *manufacturerName  = "ST-Microelectronics";
@@ -63,7 +61,7 @@ namespace eos {
         };
 
         template <>
-        struct PlatformTraits<PlatformID::STM32_G071_RB> {
+        struct PlatformTraitsX<PlatformID::STM32_G071_RB> {
             static constexpr PlatformID id                 = PlatformID::STM32_G071_RB;
             static constexpr const char *deviceName        = "STM32G071RN";
             static constexpr const char *manufacturerName  = "ST-Microelectronics";
@@ -72,7 +70,7 @@ namespace eos {
         };
 
         template <>
-        struct PlatformTraits<PlatformID::STM32_G0B1_RE> {
+        struct PlatformTraitsX<PlatformID::STM32_G0B1_RE> {
             static constexpr PlatformID id                 = PlatformID::STM32_G0B1_RE;
             static constexpr const char *deviceName        = "STM32G0B1RE";
             static constexpr const char *manufacturerName  = "ST-Microelectronics";
@@ -81,8 +79,7 @@ namespace eos {
         };
     }
 
-    export using Platform = internal::PlatformTraits<currentPlatformId>;
-
+    export using Platform = internal::PlatformTraitsX<PlatformID::EOS_PLATFORM_ID>;
 
     export consteval bool platformCheck(
         const char *s) {

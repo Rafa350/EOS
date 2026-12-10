@@ -1,6 +1,6 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        Interrupts.cpp
+        Interrupts.cppm
 )
 
 if(EOS_PLATFORM_NAME MATCHES "STM32F4")

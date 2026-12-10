@@ -14,7 +14,6 @@ import Eos.Hardware.FDCAN;
 import Eos.Math;
 import Eos.Result;
 import Eos.Services.CanOpen.Dictionary;
-import Eos.Services.CanOpen.Protocol;
 import Eos.Services.CanOpen.NMTCommon;
 import Eos.Services.CanOpen.NMTMaster;
 import Eos.Services.CanOpen.NMTSlave;
@@ -39,6 +38,20 @@ using namespace eos::hardware::fdcan;
 
 
 export namespace eos {
+
+	class CanOpenNode final: public NonCopyableClass {
+		private:
+			CANDevice * const _devCAN;
+			CanOpenModuleList _modules;
+
+		public:
+			CanOpenNode(CANDevice *devCAN);
+
+			StdResult addModule(CanOpenModule *module);
+
+			StdResult activate();
+			StdResult deactivate();
+	};
 
 	class CanOpenService final: public Service {
 
@@ -417,7 +430,7 @@ void CanOpenService::onExecute() {
 void CanOpenService::enableNotificationEvent(
 	INotificationEvent &event) {
 
-	_notificationEventRaiser.enable(event);
+	_notificationEventRaiser.set(event, true);
 }
 
 
@@ -430,7 +443,7 @@ void CanOpenService::disableNotificationEvent() {
 void CanOpenService::enableWriteRequestEvent(
 	IWriteRequestEvent &event) {
 
-	_writeRequestEventRaiser.enable(event);
+	_writeRequestEventRaiser.set(event, true);
 }
 
 
@@ -443,7 +456,7 @@ void CanOpenService::disableWriteRequestEvent() {
 void CanOpenService::enableSYNCReceivedEvent(
 	ISYNCReceivedEvent &event) {
 
-	_syncReceivedEventRaiser.enable(event);
+	_syncReceivedEventRaiser.set(event, true);
 }
 
 
@@ -455,7 +468,7 @@ void CanOpenService::disableSYNCReceivedEvent() {
 void CanOpenService::enableTPDOReceivedEvent(
 	ITPDOReceivedEvent &event) {
 
-	_tpdoReceivedEventRaiser.enable(event);
+	_tpdoReceivedEventRaiser.set(event, true);
 }
 
 
@@ -468,7 +481,7 @@ void CanOpenService::disableTPDOReceivedEvent() {
 void CanOpenService::enableHeartbeatReceivedEvent(
 	IHeartbeatReceivedEvent &event) {
 
-	_heartbeatReceivedEventRaiser.enable(event);
+	_heartbeatReceivedEventRaiser.set(event, true);
 }
 
 

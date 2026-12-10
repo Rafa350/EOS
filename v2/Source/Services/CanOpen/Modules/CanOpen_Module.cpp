@@ -66,7 +66,7 @@ StdResult CanOpenModule::enableTransmitFrameEvent(
     if (isActive())
         return StdErrorCode::errorState;
 
-    _transmitFrameEventRaiser.enable(event);
+    _transmitFrameEventRaiser.set(event, true);
     return StdErrorCode::ok;
 }
 

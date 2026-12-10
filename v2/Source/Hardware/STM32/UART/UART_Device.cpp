@@ -213,7 +213,7 @@ export namespace eos::hardware::uart {
 #endif
 
 			void enableNotificationEvent(INotificationEvent &event) {
-				_notificationEventRaiser.enable(event);
+				_notificationEventRaiser.set(event, true);
 			}
 			void disableNotificationEvent() {
 				_notificationEventRaiser.disable();

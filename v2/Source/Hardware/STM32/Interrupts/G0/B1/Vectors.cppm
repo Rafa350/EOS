@@ -1,11 +1,9 @@
 module;
 
-
 #include "hardware.h"
 
 
 export module Eos.Hardware.Interrupts._Vectors;
-
 
 import Eos.Platform;
 

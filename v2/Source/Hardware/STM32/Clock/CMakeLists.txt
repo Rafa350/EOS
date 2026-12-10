@@ -1,10 +1,10 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        Clock.cpp
+        Clock.cppm
     PUBLIC
-        Clock_HSE.impl.cpp
-        Clock_LSE.impl.cpp
-        Clock_LSI.impl.cpp
+        Clock_HSE.cpp
+        Clock_LSE.cpp
+        Clock_LSI.cpp
 )
 
 if(EOS_PLATFORM_NAME MATCHES "STM32F4")

@@ -1,4 +1,4 @@
-export module Eos.System.Forms.PropertyObserver;
+export module Eos.Services.Forms.PropertyObserver;
 
 import Eos.Callbacks;
 

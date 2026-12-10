@@ -1,10 +1,14 @@
 add_subdirectory("CLI")
 
-if(EOS_USE_GRAPHICS)
+if(EOS_USE_DISPLAY)
     add_subdirectory("Display")
 endif()
 
 add_subdirectory("EEPROM")
 add_subdirectory("Pin")
-add_subdirectory("Serial")
+
+if(EOS_USE_SERIAL)
+    add_subdirectory("Serial")
+endif()
+
 add_subdirectory("TTY")

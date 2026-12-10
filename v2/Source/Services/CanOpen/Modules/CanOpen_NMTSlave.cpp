@@ -78,7 +78,7 @@ StdResult NMTSlave::enableCommandEvent(
     if (isActive())
         return StdErrorCode::errorState;
 
-    _commandEventRaiser.enable(event);
+    _commandEventRaiser.set(event, true);
     return StdErrorCode::ok;
 }
 

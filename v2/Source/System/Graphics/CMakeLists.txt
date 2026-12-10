@@ -12,9 +12,6 @@ target_sources(${TARGET_NAME}
 		eosRect.cpp
 		eosSize.cpp
 		eosTransformation.cpp
-)
-
-target_sources(${TARGET_NAME}
 	PUBLIC
 		eosCanvas_Core.cpp
 		eosCanvas_Bitmap.cpp
