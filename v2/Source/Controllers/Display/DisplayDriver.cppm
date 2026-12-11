@@ -8,7 +8,7 @@ export namespace eos {
 
     /// \brief Driver del display.
 	///
-    class DisplayDriver {
+    class DisplayDriver: private NonCopyableClass {
         public:
 			/// \brief Destructor
 			///

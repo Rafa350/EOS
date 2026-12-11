@@ -1,7 +1,6 @@
 module Eos.Services.DigOutput;
 
 import Eos.System.Core.CriticalSection;
-import Eos.Types;
 
 
 using namespace eos;

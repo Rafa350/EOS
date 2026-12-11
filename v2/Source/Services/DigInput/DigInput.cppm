@@ -52,8 +52,8 @@ namespace eos {
 	class DigInputImpl final: public DigInput {
 		private:
 			static constexpr UInt32 _patternMask    = 0x000000FF;
-			static constexpr UInt32 _patternPosEdge = 0x0000007F;
-			static constexpr UInt32 _patternNegEdge = 0x00000080;
+			static constexpr UInt32 _patternPosEdge = 0x0000001F;
+			static constexpr UInt32 _patternNegEdge = 0x000000E0;
 			static constexpr UInt32 _patternActive  = 0x000000FF;
 			static constexpr UInt32 _patternIdle    = 0x00000000;
 

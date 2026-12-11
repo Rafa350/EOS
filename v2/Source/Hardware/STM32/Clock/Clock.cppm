@@ -1,10 +1,6 @@
-module;
-
-#include "hardware.h"
-
-
 export module Eos.Hardware.Clock;
 
+import Eos.Bits;
 import Eos.Hardware.Flash;
 import Eos.Platform;
 import Eos.Types;
@@ -182,8 +178,15 @@ namespace eos::hardware::clock::internal {
             static void enablePLL();
             static void disablePLL();
             [[nodiscard]] static bool isPLLEnabled();
+
+            static void enablePLLSAI();
+            static void disablePLLSAI();
+            [[nodiscard]] static bool isPLLSAIEnabled();
+
             static bool configurePLL(PLLsource source, UInt32 multiplier, UInt32 divider,
-                    PLLPdivider divP, PLLQdivider divQ, PLLRdivider divR);
+                PLLPdivider divP, PLLQdivider divQ);
+
+            static bool configurePLLSAI(UInt32 multiplier, PLLQdivider divQ, PLLRdivider divR);
     };
 
     template<>
@@ -216,6 +219,7 @@ namespace eos::hardware::clock::internal {
             static void enablePLL();
             static void disablePLL();
             [[nodiscard]] static bool isPLLEnabled();
+
             static bool configurePLL(PLLsource source, UInt32 multiplier, UInt32 divider,
                     PLLPdivider divP, PLLQdivider divQ, PLLRdivider divR);
     };

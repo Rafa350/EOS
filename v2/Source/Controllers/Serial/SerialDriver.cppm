@@ -1,17 +1,11 @@
-module;
-
-
-#include "eos.h"
-
-
 export module Eos.Controllers.Serial;
-
 
 import Eos.Hardware.Interrupts;
 import Eos.Result;
 import Eos.Types;
 import Eos.System.Core.Task;
 import Eos.System.Core.Ticks;
+import Eos.Types;
 
 
 export namespace eos {
@@ -49,8 +43,8 @@ export namespace eos {
 		protected:
             SerialDriver();
 
-            void notifyTxCompleted(uint32_t length, bool irq);
-            void notifyRxCompleted(uint32_t length, bool irq);
+            void notifyTxCompleted(UInt32 length, bool irq);
+            void notifyRxCompleted(UInt32 length, bool irq);
             State getState() const { return _state; }
 
 			virtual bool onInitialize() = 0;
@@ -65,8 +59,8 @@ export namespace eos {
 			void initialize();
 			void deinitialize();
 
-			Result transmit(const uint8_t *buffer, size_t length);
-            Result receive(uint8_t *buffer, size_t bufferSize);
+			Result transmit(const UInt8 *buffer, UInt32 length);
+            Result receive(UInt8 *buffer, UInt32 bufferSize);
             ResultU32 wait(Ticks blockTime);
             Result abort();
 
@@ -118,8 +112,8 @@ void SerialDriver::deinitialize() {
 /// \return   El resultat de l'operacio.
 ///
 SerialDriver::Result SerialDriver::transmit(
-    const uint8_t *buffer,
-    size_t length) {
+    const UInt8 *buffer,
+    UInt32 length) {
 
 	if ((buffer == nullptr) ||
 		(length == 0))
@@ -148,8 +142,8 @@ SerialDriver::Result SerialDriver::transmit(
 /// \return   El resultat de l'operacio.
 ///
 SerialDriver::Result SerialDriver::receive(
-    uint8_t *buffer,
-    size_t bufferSize) {
+    UInt8 *buffer,
+    UInt32 bufferSize) {
 
 	if ((buffer == nullptr) ||
 		(bufferSize == 0))
@@ -247,7 +241,7 @@ SerialDriver::Result SerialDriver::abort() {
 /// \param    irq: True si es crida des d'una interrupcio.
 ///
 void SerialDriver::notifyTxCompleted(
-	uint32_t length,
+	UInt32 length,
 	bool irq) {
 
     if (_state == State::transmiting) {
@@ -269,7 +263,7 @@ void SerialDriver::notifyTxCompleted(
 /// \param    irq: True si es crida des d'una interrupcio.
 ///
 void SerialDriver::notifyRxCompleted(
-	uint32_t length,
+	UInt32 length,
 	bool irq) {
 
     if (_state == State::receiving) {

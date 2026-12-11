@@ -151,6 +151,9 @@ void RTOSApplication::addService(
 	si->service = service;
 
 	_serviceInfoList.addFirst(si);
+
+    // Si el planificador esta en execucio, inicia el servei.
+    //
 	if (_running)
 		service->start();
 }

@@ -22,14 +22,11 @@
             "cacheVariables": {
                 "EOS_PLATFORM_NAME": "STM32F429ZI",
                 "EOS_PLATFORM_ID": "STM32_F429_ZI",
+                "EOS_TOOLCHAIN_ID": "gcc",
                 "EOS_USE_GRAPHICS": "ON",
                 "EOS_COLOR_FORMAT": "rgb565",
                 "EOS_USE_DRIVER_ILI9341LTDC": "ON",
-                "EOS_USE_BUFFER_RGBLTDC": "ON",
-                "EOS_HARDWARE_DMA2D": "ON",
-                "EOS_HARDWARE_GPIO": "ON",
-                "EOS_HARDWARE_LTDC": "ON",
-                "EOS_HARDWARE_SPI": "ON"
+                "EOS_USE_BUFFER_RGBLTDC": "ON"
             }
         },
         {

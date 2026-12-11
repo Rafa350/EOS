@@ -150,7 +150,7 @@ void Service::taskEventHandler(
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Inicialitza els parametres del servei.
+/// \brief    Es crida per inicialitza els parametres del servei.
 /// \param    params: Els parametres del servei.
 ///
 void Service::onInitialize(
@@ -160,7 +160,7 @@ void Service::onInitialize(
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Proces al inici del servei.
+/// \brief    Es crida al inici del servei.
 ///
 void Service::onStart() {
 
@@ -168,7 +168,7 @@ void Service::onStart() {
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Proces un cop iniciat el servei.
+/// \brief    Es crida un cop iniciat el servei.
 ///
 void Service::onStarted() {
 
@@ -176,7 +176,7 @@ void Service::onStarted() {
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Proces al aturar el servei.
+/// \brief    Es crida al aturar el servei.
 ///
 void Service::onStop() {
 
@@ -184,7 +184,7 @@ void Service::onStop() {
 
 
 /// ----------------------------------------------------------------------
-/// \brief    Proces un cop aturar el servei.
+/// \brief    Es crida un cop aturar el servei.
 ///
 void Service::onStopped() {
 

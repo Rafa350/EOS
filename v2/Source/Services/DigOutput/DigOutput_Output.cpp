@@ -1,7 +1,5 @@
 module Eos.Services.DigOutput;
 
-import Eos.Types;
-
 
 using namespace eos;
 

@@ -1,4 +1,11 @@
+# Versiominima
+#
 cmake_minimum_required(VERSION 4.0)
+
+# Ruta pels includes de CMAKE
+#
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/CMake/Include")
+
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -10,14 +17,18 @@ set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
 
 project(DisplayDemo LANGUAGES C CXX ASM)
-
-
 set(TARGET_NAME "DisplayDemo")
 
 set(ROOT_DIR ${CMAKE_SOURCE_DIR})
 set(EOS_DIR ${ROOT_DIR}/Libraries/EOS/Source)
 set(LIB_DIR ${ROOT_DIR}/Libraries/EOS/Library/STM32F4)
 set(LNK_DIR ${ROOT_DIR}/Linker)
+
+
+# Opcions del EOS i de l'aplicacio
+#
+include("EosConfig")
+include("AppConfig")
 
 
 set(CPU_PARAMETERS
@@ -59,6 +70,7 @@ target_compile_definitions(${TARGET_NAME} PRIVATE
     $<$<CONFIG:Debug>:EOS_DEBUG>
     ${EOS_PLATFORM_NAME}
     EOS_PLATFORM_ID=${EOS_PLATFORM_ID}
+    EOS_TOOLCHAIN_ID=${EOS_TOOLCHAIN_ID}
     EOS_COLOR_FORMAT=${EOS_COLOR_FORMAT}
 )
 

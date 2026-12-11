@@ -1,9 +1,6 @@
 module Eos.Services.DigInput;
 
-import Eos.Events;
 import Eos.System.Core.CriticalSection;
-import Eos.System.Core.Ticks;
-import Eos.Types;
 
 
 using namespace eos;
@@ -122,7 +119,7 @@ void DigInputService::beforeScan() {
 /// @param    tag: Etiqueta opcional
 /// \return   L'entrada.
 ///
-DigInput * eos::DigInputService::addInput(
+DigInput * DigInputService::addInput(
 	PinDriver *drv,
 	UInt32 tag) {
 

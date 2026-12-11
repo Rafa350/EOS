@@ -5,8 +5,6 @@ module;
 
 module Eos.Hardware.Clock;
 
-import Eos.Bits;
-
 
 using namespace eos;
 using namespace eos::hardware::clock;

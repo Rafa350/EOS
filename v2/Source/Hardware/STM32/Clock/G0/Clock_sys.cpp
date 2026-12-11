@@ -5,8 +5,6 @@ module;
 
 module Eos.Hardware.Clock;
 
-import Eos.Bits;
-
 
 using namespace eos;
 using namespace eos::hardware::clock;
@@ -14,11 +12,6 @@ using namespace eos::hardware::flash;
 
 
 static_assert(platformCheck("STM32Gxxxxx"));
-
-
-extern "C" {
-	extern UInt32 SystemCoreClock;
-}
 
 
 /// ---------------------------------------------------------------------------
@@ -204,13 +197,4 @@ UInt32 Clock::getClockFrequency(
 	}
 
 	return fclk;
-}
-
-
-/// ---------------------------------------------------------------------------
-/// @brief    Actualitza la variable global SystemCoreClock.
-///
-void Clock::updateSystemCoreClock() {
-
-	SystemCoreClock = getClockFrequency(ClockID::hclk);
 }
