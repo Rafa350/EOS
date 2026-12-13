@@ -3,6 +3,7 @@ if(EOS_DISPLAY_DRIVER STREQUAL "ILI9341")
 
 elseif(EOS_DISPLAY_DRIVER STREQUAL "ILI9341LTDC")
     if(EOS_PLATFORM_NAME MATCHES "STM32F429")
+        add_subdirectory("ILI9341")
         add_subdirectory("ILI9341LTDC")
     else()
         message("Driver 'ILI9341LTDC' no esta soportado en esta plataforma.")

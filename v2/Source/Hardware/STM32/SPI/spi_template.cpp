@@ -75,7 +75,7 @@ void DSB() {
 template <SPIDeviceID deviceId_>
 SPIDeviceX<deviceId_>::SPIDeviceX() :
 
-    SPIDevice(reinterpret_cast<SPI_TypeDef *>(_spiAddr)) {
+    SPIDevice(_spiAddr) {
 }
 
 

@@ -1,13 +1,13 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        Forms.cpp
-        InputVisual.cpp
-        PropertyObserver.cpp
-        Visual.cpp
+        Forms.cppm
+        InputVisual.cppm
+        PropertyObserver.cppm
+        Visual.cppm
     PUBLIC
-        Forms_Control.impl.cpp
-        Forms_Form.impl.cpp
-        Forms_Service.impl.cpp
+        Forms_Control.cpp
+        Forms_Form.cpp
+        Forms_Service.cpp
 )
 
 add_subdirectory("Controls")

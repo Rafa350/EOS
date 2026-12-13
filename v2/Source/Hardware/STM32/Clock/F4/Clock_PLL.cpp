@@ -8,6 +8,7 @@ module Eos.Hardware.Clock;
 
 using namespace eos;
 using namespace eos::hardware::clock;
+using namespace eos::hardware::clock::internal;
 
 
 static_assert(platformCheck("STM32F4xxxx"));
@@ -105,13 +106,13 @@ bool Clock_PLL<PLL_Type::f4>::configurePLL(
     Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLSRC | RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN);
 	switch (source) {
 		case PLLsource::hsi:
-            if (!isHSIEnabled())
+            if (!Bits::isSet(RCC->CR, RCC_CR_HSION))
                 return false;
             Bits::set(PLLCFGR, (UInt32) RCC_PLLCFGR_PLLSRC_HSI);
 			break;
 
 		case PLLsource::hse:
-			if (!isHSEEnabled())
+			if (!Bits::isSet(RCC->CR, RCC_CR_HSERDY))
 				return false;
 			Bits::set(PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
 			break;
@@ -144,7 +145,7 @@ bool Clock_PLL<PLL_Type::f4>::configurePLL(
 ///
 bool Clock_PLL<PLL_Type::f4>::configurePLLSAI(
 	UInt32 multiplier,
-	LLQdivider divQ,
+	PLLQdivider divQ,
 	PLLRdivider divR) {
 
 	if (multiplier < 50 || multiplier > 432)

@@ -52,6 +52,39 @@ namespace eos::hardware::clock::internal {
     //
     enum class PLL_Type {g0, f4, f7};
 
+    // Divisor del PLL-P
+    //
+    enum class PLLPdivider_Type1 {
+        div2, div3, div4, div5, div6, div7, div8, div9,
+        div10, div11, div12, div13, div14, div15, div16, div17, div18, div19,
+        div20, div21, div22, div23, div24, div25, div26, div27, div28, div29,
+        div30, div31, div32,
+        disabled,
+        div1 = disabled
+    };
+    using PLLPdivider_G0xx = PLLPdivider_Type1;
+    using PLLPdivider_F4xx = PLLPdivider_Type1;
+
+    // Divisor del PLL-Q
+    //
+    enum class PLLQdivider_Type1 {
+        div2, div3, div4, div5, div6, div7, div8,
+        disabled,
+        div1 = disabled
+    };
+    using PLLQdivider_G0xx = PLLQdivider_Type1;
+    using PLLQdivider_F4xx = PLLQdivider_Type1;
+
+    // Divisor del PLL-R
+    //
+    enum class PLLRdivider_Type1 {
+        div2, div3, div4, div5, div6, div7, div8,
+        disabled,
+        div1 = disabled
+    };
+    using PLLRdivider_G0xx = PLLRdivider_Type1;
+    using PLLRdivider_F4xx = PLLRdivider_Type1;
+
 
     // Traits depenents de la plataforma
     //
@@ -70,6 +103,9 @@ namespace eos::hardware::clock::internal {
             using ClockID           = ClockID_F4xx;
             using SystemClockSource = SystemClockSource_F4xx;
             using PLLSource         = PLLSource_F4xx;
+            using PLLPdivider       = PLLPdivider_F4xx;
+            using PLLQdivider       = PLLQdivider_F4xx;
+            using PLLRdivider       = PLLRdivider_F4xx;
     };
 
     template <>
@@ -84,13 +120,16 @@ namespace eos::hardware::clock::internal {
             using ClockID           = ClockID_G0Bx;
             using SystemClockSource = SystemClockSource_G0xx;
             using PLLSource         = PLLSource_G0xx;
+            using PLLPdivider       = PLLPdivider_G0xx;
+            using PLLQdivider       = PLLQdivider_G0xx;
+            using PLLRdivider       = PLLRdivider_G0xx;
     };
 
     using PlatformTraits = PlatformTraitsX<Platform::id>;
 
 
-    // -----------------
-    // Interface per HSI
+    // ------------------
+    // Interficie per HSI
     //
     template <HSI_Type hsi_>
     class Clock_HSI: private StaticClass<Clock_HSI<hsi_>> {
@@ -106,8 +145,8 @@ namespace eos::hardware::clock::internal {
     };
 
 
-    // -------------------
-    // Interface per HSI16
+    // --------------------
+    // Interficie per HSI16
     //
     template <HSI16_Type hsi16_>
     class Clock_HSI16: private StaticClass<Clock_HSI16<hsi16_>> {
@@ -123,8 +162,8 @@ namespace eos::hardware::clock::internal {
     };
 
 
-    // -------------------
-    // Interface per HSI48
+    // --------------------
+    // Interficie per HSI48
     //
     template <HSI48_Type hsi48_>
     class Clock_HSI48: private StaticClass<Clock_HSI48<hsi48_>> {
@@ -151,28 +190,10 @@ namespace eos::hardware::clock::internal {
     template<>
     class Clock_PLL<PLL_Type::f4>: private StaticClass<Clock_PLL<PLL_Type::f4>> {
         public:
-            using PLLsource = PlatformTraits::PLLSource;
-
-            enum class PLLPdivider {
-                div2, div3, div4, div5, div6, div7, div8, div9,
-                div10, div11, div12, div13, div14, div15, div16, div17, div18, div19,
-                div20, div21, div22, div23, div24, div25, div26, div27, div28, div29,
-                div30, div31, div32,
-                disabled,
-                div1 = disabled
-            };
-
-            enum class PLLQdivider {
-                div2, div3, div4, div5, div6, div7, div8,
-                disabled,
-                div1 = disabled
-            };
-
-            enum class PLLRdivider {
-                div2, div3, div4, div5, div6, div7, div8,
-                disabled,
-                div1 = disabled
-            };
+            using PLLsource   = PlatformTraits::PLLSource;
+            using PLLPdivider = PlatformTraits::PLLPdivider;
+            using PLLQdivider = PlatformTraits::PLLQdivider;
+            using PLLRdivider = PlatformTraits::PLLRdivider;
 
         public:
             static void enablePLL();
@@ -192,28 +213,10 @@ namespace eos::hardware::clock::internal {
     template<>
     class Clock_PLL<PLL_Type::g0>: private StaticClass<Clock_PLL<PLL_Type::g0>> {
         public:
-            using PLLsource = PlatformTraits::PLLSource;
-
-            enum class PLLPdivider {
-                div2, div3, div4, div5, div6, div7, div8, div9,
-                div10, div11, div12, div13, div14, div15, div16, div17, div18, div19,
-                div20, div21, div22, div23, div24, div25, div26, div27, div28, div29,
-                div30, div31, div32,
-                disabled,
-                div1 = disabled
-            };
-
-            enum class PLLQdivider {
-                div2, div3, div4, div5, div6, div7, div8,
-                disabled,
-                div1 = disabled
-            };
-
-            enum class PLLRdivider {
-                div2, div3, div4, div5, div6, div7, div8,
-                disabled,
-                div1 = disabled
-            };
+            using PLLsource   = PlatformTraits::PLLSource;
+            using PLLPdivider = PlatformTraits::PLLPdivider;
+            using PLLQdivider = PlatformTraits::PLLQdivider;
+            using PLLRdivider = PlatformTraits::PLLRdivider;
 
         public:
             static void enablePLL();

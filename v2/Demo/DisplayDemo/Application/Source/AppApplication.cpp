@@ -7,17 +7,19 @@ export module App.Application;
 
 
 import App.Hardware;
+import Eos.Hardware.GPIO;
 import App.Services.Display;
-import Eos.Services.LedService;
+import Eos.Services.LedBlinker;
 import Eos.System.Application.RTOS;
 import Eos.System.Core.Task;
 import Eos.System.Core.Ticks;
 
 
 using namespace eos;
+using namespace eos::hardware::gpio;
 
 
-namespace app {
+export namespace app {
 
 	class MyApplication: public eos::RTOSApplication {
 		protected:
@@ -64,9 +66,9 @@ void MyApplication::onExecute() {
 ///
 void MyApplication::initializeLedService() {
 
-    pinLed->initializeOutput();
+    pinLED->initOutput(OutputType::pushPull, PullUpDown::none, Speed::low, false);
 
-    auto ledService = new LedService(pinLED);
+    auto ledService = new LedBlinkerService(pinLED);
     addService(ledService);
 }
 

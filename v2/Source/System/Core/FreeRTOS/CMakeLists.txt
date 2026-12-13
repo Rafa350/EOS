@@ -1,17 +1,17 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        eosCriticalSection.cpp
-        eosHeapAllocator.cpp
-        eosKernel.cpp
-        eosQueue.cpp
-        eosSemaphore.cpp
-        eosTask.cpp
-        eosTimer.cpp
+        CriticalSection.cppm
+        HeapAllocator.cppm
+        Kernel.cppm
+        Queue.cppm
+        Semaphore.cppm
+        Task.cppm
+        Timer.cppm
 )
 
 target_sources(${TARGET_NAME}
     PUBLIC
-        eosRTOSHooks.cpp
+        RTOSHooks.cpp
 )
 
 target_sources(${TARGET_NAME}

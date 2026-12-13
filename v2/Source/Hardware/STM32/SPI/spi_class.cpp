@@ -87,7 +87,7 @@ export namespace eos::hardware::spi {
             }
 
         protected:
-            SPIDevice(SPI_TypeDef *spi);
+            SPIDevice(UInt32 spiAddr);
 
             StdResult initialize(Mode mode, ClkPolarity clkPolarity,
                     ClkPhase clkPhase, WordSize size, FirstBit firstBit,
@@ -194,9 +194,9 @@ using namespace eos::hardware::dma;
 /// \param    spi: Registres hardware del modul SPI.
 ///
 SPIDevice::SPIDevice(
-	SPI_TypeDef *spi):
+	UInt32 spiAddr):
 
-	_spi {spi},
+	_spi {reinterpret_cast<SPI_TypeDef*>(spiAddr)},
 	_state {State::reset} {
 
 	_state = State::reset;

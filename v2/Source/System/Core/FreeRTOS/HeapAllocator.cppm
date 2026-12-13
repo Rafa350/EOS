@@ -1,11 +1,9 @@
 module;
 
-
 #include "FreeRTOS.h"
 
 
 export module Eos.System.Core.HeapAllocator;
-
 
 import Eos.Types;
 import Eos.Math;

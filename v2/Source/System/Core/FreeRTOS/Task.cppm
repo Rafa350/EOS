@@ -1,12 +1,10 @@
 module;
 
-
 #include "FreeRTOS.h"
 #include "task.h"
 
 
 export module Eos.System.Core.Task;
-
 
 import Eos.Callbacks;
 import Eos.Types;

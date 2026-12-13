@@ -11,8 +11,6 @@ using namespace eos::hardware::clock;
 ///
 static void initializeClk() {
 
-	auto clk = clock::ClockDevice::pInst;
-
 	// Enable Power Control clock
 	//
 	__HAL_RCC_PWR_CLK_ENABLE();
@@ -67,10 +65,10 @@ static void initializeClk() {
     HAL_RCCEx_PeriphCLKConfig(&pclkInit);
 
 
-    auto fpclk1 = clk->getClockFrequency(clock::ClockID::pclk1);
+    auto fpclk1 = Clock::getClockFrequency(Clock::ClockID::pclk1);
     eosAssert(fpclk1 <= 108000000);
 
-    auto fpclk2 = clk->getClockFrequency(clock::ClockID::pclk2);
+    auto fpclk2 = Clock::getClockFrequency(Clock::ClockID::pclk2);
     eosAssert(fpclk2 <= 108000000);
 }
 

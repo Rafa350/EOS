@@ -1,3 +1,8 @@
+module;
+
+#include <cstdio>
+
+
 export module App.Services.Display;
 
 import App.Hardware;
@@ -9,15 +14,15 @@ import Eos.Hardware.LTDC;
 import Eos.Services.Service;
 import Eos.System.Core.Task;
 import Eos.System.Core.Ticks;
+import Eos.System.Core.Kernel;
 import Eos.System.Graphics;
 import Eos.System.Graphics.Color;
 import Eos.System.Graphics.ColorDefinitions;
 import Eos.Types;
 
 
-#define DISPLAY_DRV_ILI9341LTDC
-
 using namespace eos;
+using namespace eos::hardware::ltdc;
 
 
 export namespace app {
@@ -27,6 +32,20 @@ export namespace app {
 			static constexpr UInt32 _displayWidth = 240;
 			static constexpr UInt32 _displayHeight = 320;
 			static constexpr UInt32 _displayBuffer = 0xD0000000;
+
+			static constexpr auto DISPLAY_HSYNC_POL = LTDCDevice::PinPolarity::activeLow;  // HSync polarity
+			static constexpr auto DISPLAY_VSYNC_POL = LTDCDevice::PinPolarity::activeLow;  // VSync polarity
+			static constexpr auto DISPLAY_DE_POL    = LTDCDevice::PinPolarity::activeLow;  // DE polarity
+			static constexpr auto DISPLAY_PC_POL    = LTDCDevice::PinPolarity::activeLow;  // PC polarity
+
+			static constexpr auto DISPLAY_WIDTH  	= 240; // Amplada fisica de la pantalla
+			static constexpr auto DISPLAY_HEIGHT    = 320; // Alçada fisica de la pantall
+			static constexpr auto DISPLAY_HSYNC     = 9;   // Horizontal sync
+			static constexpr auto DISPLAY_VSYNC     = 1;   // Vertical sync
+			static constexpr auto DISPLAY_HBP       = 29;  // Horizontal back Porch
+			static constexpr auto DISPLAY_VBP       = 3;   // Vertical back Porch
+			static constexpr auto DISPLAY_HFP       = 2;   // Horizontal front Porch
+			static constexpr auto DISPLAY_VFP       = 2;   // Vertical front Porch
 
 			DisplayDriver *_driver;
 	        Graphics *_graphics;
@@ -65,6 +84,8 @@ export namespace app {
 	        void testEllipses();
 	        void testPolygons();
 	        void testBitmaps();
+
+			UInt32 toMS(Ticks ticks);
 	};
 }
 
@@ -76,108 +97,86 @@ using namespace eos::hardware::ltdc;
 using namespace eos::hardware::spi;
 
 
-#define TEST_ORIENTATION
-#define TEST_OPACITY
-#define TEST_COLORS
-#define TEST_POINTS
-#define TEST_LINES
-//#define TEST_THICKLINES
-#define TEST_RECTANGLES
-#define TEST_ELLIPSES
-#define TEST_POLYGONS
-#define TEST_BITMAPS
-#define SHOW_RESULTS
+static constexpr auto TEST_ORIENTATION = true;
+static constexpr auto TEST_OPACITY = true;
+static constexpr auto TEST_COLORS = true;
+static constexpr auto TEST_POINTS = true;
+static constexpr auto TEST_LINES = true;
+static constexpr auto TEST_THICKLINES = false;
+static constexpr auto TEST_RECTANGLES = true;
+static constexpr auto TEST_ELLIPSES = true;
+static constexpr auto TEST_POLYGONS = true;
+static constexpr auto TEST_BITMAPS = true;
+static constexpr auto SHOW_RESULTS = true;
 
 static int seed = 537;
 
 
-#if defined(DISPLAY_DRV_ILI9341LTDC)
-
 // Parametres d'inicialitzacio per interficie LTDC
 //
+using Op  = DisplayDevice_ILI9341::OpCode;
+using Cmd = DisplayDevice_ILI9341::Command;
+
 static const UInt8 initCommands[] = {
 
 	// Reset
-	__SOFTWARE_RESET,
-	OP_DELAY, 250,
-	OP_DELAY, 250,
+	1, Cmd::SOFTWARE_RESET,
+	Op::DELAY, 250,
+	Op::DELAY, 250,
 
 	// Inicialitzacio del chip
 	//
-	__PUMP_RATIO_CONTROL(0x20),
-	__POWER_CONTROL_A(0x39, 0x2C, 0x00, 0x34, 0x62),
-	__POWER_CONTROL_B(0x00, 0xC1, 0x30),
-	__POWER_ON_SEQUENCE_CONTROL(0x64, 0x03, 0x12, 0x81),
-	__POWER_CONTROL_1(0x23),
-	__POWER_CONTROL_2(0x10),
-	__FRAME_RATE_CONTROL_1(0x00, 0x18),
-	__DRIVER_TIMING_CONTROL_A(0x85, 0x00, 0x78),
-	__DRIVER_TIMING_CONTROL_B(0x00, 0x00),
-	__VCOM_CONTROL_1(0x3E, 0x28),
-	__VCOM_CONTROL_2(0x86),
+	2, Cmd::PUMP_RATIO_CONTROL,           0x20,
+	6, Cmd::POWER_CONTROL_A,              0x39, 0x2C, 0x00, 0x34, 0x62,
+	4, Cmd::POWER_CONTROL_B,              0x00, 0xC1, 0x30,
+	5, Cmd::POWER_ON_SEQUENCE_CONTROL,    0x64, 0x03, 0x12, 0x81,
+	2, Cmd::POWER_CONTROL_1,              0x23,
+	2, Cmd::POWER_CONTROL_2,              0x10,
+	3, Cmd::FRAME_RATE_CONTROL_1,         0x00, 0x18,
+	4, Cmd::DRIVER_TIMING_CONTROL_A,      0x85, 0x00, 0x78,
+	3, Cmd::DRIVER_TIMING_CONTROL_B,      0x00, 0x00,
+	3, Cmd::VCOM_CONTROL_1,               0x3E, 0x28,
+	2, Cmd::VCOM_CONTROL_2,               0x86,
 
 	// Interficie i format de pixels
 	//
-	__PIXEL_FORMAT_SET(0x55),
-	__MEMORY_ACCESS_CONTROL(MAC_MY_ON | MAC_MX_ON | MAC_MV_OFF | 0x08),
-	__RGB_INTERFACE_SIGNAL_CONTROL(0xC2),
-	__DISPLAY_FUNCTION_CONTROL(0x0A, 0xA7, 0x27, 0x04),
-	__INTERFACE_CONTROL(0x01, 0x00, 0x06),
+	2, Cmd::PIXEL_FORMAT_SET,             0x55,
+	2, Cmd::MEMORY_ACCESS_CONTROL,        0xC8,
+	2, Cmd::RGB_INTERFACE_SIGNAL_CONTROL, 0xC2,
+	5, Cmd::DISPLAY_FUNCTION_CONTROL,     0x0A, 0xA7, 0x27, 0x04,
+	4, Cmd::INTERFACE_CONTROL,            0x01, 0x00, 0x06,
 
 	// Senyal TEAR-OFF
 	//
-	__TEARING_EFFECT_LINE_ON(0),
+	2, Cmd::TEARING_EFFECT_LINE_ON,       0,
 
 	// Correccio GAMMA
 	//
-	__ENABLE_3G(0x00),
-	__GAMMA_SET(0x01),
-	__POSITIVE_GAMMA_CORRECTION( 0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08,
-			0x4E, 0xF1, 0x37, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00),
-	__NEGATIVE_GAMMA_CORRECTION(0x00, 0x0E, 0x14, 0x03, 0x11, 0x07,
-			0x31, 0xC1, 0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F),
-	OP_END
+	2, Cmd::ENABLE_3G,                    0x00,
+	2, Cmd::GAMMA_SET,                    0x01,
+	16, Cmd::POSITIVE_GAMMA_CORRECTION,   0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08, 0x4E,
+	                                      0xF1, 0x37, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00,
+	16, Cmd::NEGATIVE_GAMMA_CORRECTION,   0x00, 0x0E, 0x14, 0x03, 0x11, 0x07, 0x31,
+										  0xC1, 0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F,
+	Op::END
 };
 
-#elif defined(DISPLAY_DRV_ILI9341)
-
-// Parametres d'inicialitzacio per interficie SPI
-//
-static const UInt8 initCommands[] = {
-
-	__SOFTWARE_RESET,
-	OP_DELAY, 250,
-	OP_DELAY, 250,
-	__POWER_CONTROL_A(0x39, 0x2C, 0x00, 0x34, 0x62),
-	__POWER_CONTROL_B(0x00, 0xC1, 0x30),
-	__DRIVER_TIMING_CONTROL_A(0x85, 0x00, 0x78),
-	__DRIVER_TIMING_CONTROL_B(0x00, 0x00),
-	__POWER_ON_SEQUENCE_CONTROL(0x64, 0x03, 0x12, 0x81),
-	__PUMP_RATIO_CONTROL(0x20),
-	__POWER_CONTROL_1(0x23),
-	__POWER_CONTROL_2(0x10),
-	__VCOM_CONTROL_1(0x3E, 0x28),
-	__VCOM_CONTROL_2(0x86),
-	__PIXEL_FORMAT_SET(0x55),
-	__MEMORY_ACCESS_CONTROL(0x08 | MAC_MV_OFF | MAC_MX_ON | MAC_MY_OFF),
-	__FRAME_RATE_CONTROL_1(0x00, 0x18),
-	__DISPLAY_FUNCTION_CONTROL(0x08, 0x82, 0x27, 0x00),
-	__ENABLE_3G(0x00),
-	__GAMMA_SET(0x01),
-	__POSITIVE_GAMMA_CORRECTION( 0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08,
-			0x4E, 0xF1, 0x37, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00),
-	__NEGATIVE_GAMMA_CORRECTION(0x00, 0x0E, 0x14, 0x03, 0x11, 0x07,
-			0x31, 0xC1, 0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F),
-	OP_END
-};
-#endif
 
 
+static void __srand(
+	UInt32 seed) {
 
-static inline Color __getRandomColor() {
+}
+
+static UInt32 __rand() {
+
+	return Kernel::getTickCount() ^ 0x5F21A87C;
+}
+
+static Color __getRandomColor() {
 
 	UInt32 c = __rand();
-	return RGB((c & 0x00FF0000) >> 16, (c & 0x0000FF00) >> 8, c & 0x000000FF);
+	return Color::fromRGB((c & 0x00FF0000) >> 16, (c & 0x0000FF00) >> 8, c & 0x000000FF);
 }
 
 
@@ -208,13 +207,18 @@ void DisplayService::onExecute() {
 
     // Inicialitza el dispositiu SPI
     //
-    devSPI->initPinSCK<DISPLAY_SCK_Pin>();
-    devSPI->initPinMOSI<DISPLAY_MOSI_Pin>();
-    devSPI->initMaster(spi::ClkPolarity::high, spi::ClkPhase::edge1, spi::WordSize::ws8, spi::FirstBit::msb, spi::ClockDivider::div8);
+    devSPI->initPinSCK<PinSCK>();
+    devSPI->initPinMOSI<PinMOSI>();
+    devSPI->initMaster(
+		SPIDevice::ClkPolarity::high,
+		SPIDevice::ClkPhase::edge1,
+		SPIDevice::WordSize::ws8,
+		SPIDevice::FirstBit::msb,
+		SPIDevice::ClockDivider::div8);
 
 	// Inicialitza el dispositiu ILI9341
 	//
-    auto devILI9341 = new Device_ILI9341_SPI(pinCS, pinRS, nullptr, devSPI);
+    auto devILI9341 = new DisplayDevice_ILI9341_SPI(pinCS, pinRS, nullptr, devSPI);
     devILI9341->initialize(initCommands, sizeof(initCommands) / sizeof(initCommands[0]));
 
 	constexpr int frameBufferLineBytes = (_displayWidth * Color::bytes + 63) & 0xFFFFFFC0;
@@ -232,24 +236,24 @@ void DisplayService::onExecute() {
     // Inicialitza el dispositiu LTDC
     //
     devLTDC->initPinDE<PinDE, pinDEPolarity>();
-    devLTDC->initPinHSYNC<PinHSYNC, pinHSYNCPolartity>();
+    devLTDC->initPinHSYNC<PinHSYNC, pinHSYNCPolarity>();
     devLTDC->initPinVSYNC<PinVSYNC, pinVSYNCPolarity>();
-    devLTDC->initPinPC<pinDC, pinDCPolarity>();
+    devLTDC->initPinPC<PinPC, pinPCPolarity>();
     devLTDC->initPinRX<PinR2, PinR3, PinR4, PinR5, PinR6, PinR7>();
     devLTDC->initPinGX<PinG2, PinG3, PinG4, PinG5, PinG6, PinG7>();
     devLTDC->initPinBX<PinB2, PinB3, PinB4, PinB5, PinB6, PinB7>();
     devLTDC->initialize(_displayWidth, _displayHeight, DISPLAY_HSYNC, DISPLAY_VSYNC, DISPLAY_HBP, DISPLAY_VBP, DISPLAY_HFP, DISPLAY_VFP);
-    devLTDC->setBackgroundColor(RGB(0, 0, 255));
+    devLTDC->setBackgroundColor(Color::fromRGB(0, 0, 255));
 
-	constexpr ltdc::PixelFormat pixelFormat =
-		Color::format == ColorFormat::argb8888 ? ltdc::PixelFormat::argb8888 :
-		Color::format == ColorFormat::argb4444 ? ltdc::PixelFormat::argb4444 :
-		Color::format == ColorFormat::argb1555 ? ltdc::PixelFormat::argb1555 :
-		Color::format == ColorFormat::rgb888 ? ltdc::PixelFormat::rgb888 :
-		Color::format == ColorFormat::al88 ? ltdc::PixelFormat::al88 :
-		Color::format == ColorFormat::al44 ? ltdc::PixelFormat::al44 :
-		Color::format == ColorFormat::l8 ? ltdc::PixelFormat::l8 :
-        ltdc::PixelFormat::rgb565;
+	constexpr PixelFormat pixelFormat =
+		Color::format == ColorFormat::argb8888 ? PixelFormat::argb8888 :
+		Color::format == ColorFormat::argb4444 ? PixelFormat::argb4444 :
+		Color::format == ColorFormat::argb1555 ? PixelFormat::argb1555 :
+		Color::format == ColorFormat::rgb888 ? PixelFormat::rgb888 :
+		Color::format == ColorFormat::al88 ? PixelFormat::al88 :
+		Color::format == ColorFormat::al44 ? PixelFormat::al44 :
+		Color::format == ColorFormat::l8 ? PixelFormat::l8 :
+        				 PixelFormat::rgb565;
 	devLTDCLayer->setWindow(0, 0, _displayWidth, _displayHeight);
 	devLTDCLayer->setFrameFormat(
 		pixelFormat,
@@ -282,83 +286,82 @@ void DisplayService::onExecute() {
 
     while (!stopSignal()) {
 
-		#ifdef TEST_ORIENTATION
-		_frameBuffer->setOrientation(DisplayBuffer::Orientation((_orientation++) & 0b11));
-		#endif
+		if constexpr (TEST_ORIENTATION)
+			frameBuffer->setOrientation(DisplayBuffer::Orientation((_orientation++) & 0b11));
+
 	    _maxX = _graphics->getMaxX();
 	    _maxY = _graphics->getMaxY();
 
-		#ifdef TEST_COLORS
-		testColors();
-		#endif
-		#ifdef TEST_OPACITY
-		testOpacity();
-		#endif
-		#ifdef TEST_POINTS
-		testPoints();
-		#endif
-		#ifdef TEST_LINES
-		testLines();
-		#endif
-		#ifdef TEST_THICKLINES
-		testThickLines();
-		#endif
-		#ifdef TEST_RECTANGLES
-		testRectangles();
-		#endif
-		#ifdef TEST_ELLIPSES
-		testEllipses();
-		#endif
-		#ifdef TEST_POLYGONS
-		testPolygons();
-		#endif
-		#ifdef TEST_BITMAPS
-		testBitmaps();
-		#endif
+		if constexpr (TEST_COLORS)
+			testColors();
 
-		#ifdef SHOW_RESULTS
-		// Show results
-		//
-		drawBackground("Results");
-		Task::delay(Ticks::fromMiliseconds(250));
+		if constexpr (TEST_OPACITY)
+			testOpacity();
 
-		char lineBuffer[30];
-		int y = 35;
+		if constexpr (TEST_POINTS)
+			testPoints();
 
-		sprintf(lineBuffer, "Points        %d ms", _pointsTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr (TEST_LINES)
+			testLines();
 
-		sprintf(lineBuffer, "V. lines      %d ms", _verticalLinesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr (TEST_THICKLINES)
+			testThickLines();
 
-		sprintf(lineBuffer, "H. lines      %d ms", _horizontalLinesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr (TEST_RECTANGLES)
+			testRectangles();
 
-		sprintf(lineBuffer, "Lines         %d ms", _linesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr (TEST_ELLIPSES)
+			testEllipses();
 
-		sprintf(lineBuffer, "Rectangles    %d ms", _rectanglesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr (TEST_POLYGONS)
+			testPolygons();
 
-		sprintf(lineBuffer, "F. rectangles %d ms", _filledRectanglesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr(TEST_BITMAPS)
+			testBitmaps();
 
-		sprintf(lineBuffer, "Ellipses      %d ms", _ellipsesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+		if constexpr (SHOW_RESULTS) {
+			// Show results
+			//
+			drawBackground("Results");
+			Task::delay(Ticks::fromMiliseconds(250));
 
-		sprintf(lineBuffer, "F. ellipses   %d ms", _filledEllipsesTicks * 2);
-		_text.setText(lineBuffer);
-		_graphics->paintText(Point(10, y), _text); y += 20;
+			char lineBuffer[30];
+			int y = 35;
 
-		Task::delay(Ticks::fromMiliseconds(5000));
-		#endif
+			sprintf(lineBuffer, "Points        %lu ms", toMS(_pointsTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "V. lines      %lu ms", toMS(_verticalLinesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "H. lines      %lu ms", toMS(_horizontalLinesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "Lines         %lu ms", toMS(_linesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "Rectangles    %lu ms", toMS(_rectanglesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "F. rectangles %lu ms", toMS(_filledRectanglesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "Ellipses      %lu ms", toMS(_ellipsesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			sprintf(lineBuffer, "F. ellipses   %lu ms", toMS(_filledEllipsesTicks));
+			_text.setText(lineBuffer);
+			_graphics->paintText(Point(10, y), _text); y += 20;
+
+			Task::delay(Ticks::fromMiliseconds(5000));
+		}
     }
 }
 
@@ -384,7 +387,7 @@ void DisplayService::drawBackground(
 void DisplayService::testColors() {
 
 	drawBackground("Colors");
-	rtos::Task::delay(eos::Time::fromMiliseconds(250));
+	Task::delay(Ticks::fromMiliseconds(250));
 
 	_graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
 
@@ -396,10 +399,10 @@ void DisplayService::testColors() {
 	int w = barWidth;
 	int h = barHeight;
 
-	_graphics->drawRectangle(x, y, x + w, y + h, RGB(255, 0, 0));
-	_graphics->drawRectangle(x, y + 50, x + w, y + 50 + h, RGB(0, 255, 0));
-	_graphics->drawRectangle(x, y + 100, x + w, y + 100 + h, RGB(0, 0, 255));
-	_graphics->drawRectangle(x, y + 150, x + w, y + 150 + h, RGB(255, 255, 255));
+	_graphics->drawRectangle(x, y, x + w, y + h, Color::fromRGB(255, 0, 0));
+	_graphics->drawRectangle(x, y + 50, x + w, y + 50 + h, Color::fromRGB(0, 255, 0));
+	_graphics->drawRectangle(x, y + 100, x + w, y + 100 + h, Color::fromRGB(0, 0, 255));
+	_graphics->drawRectangle(x, y + 150, x + w, y + 150 + h, Color::fromRGB(255, 255, 255));
 
 	y = 41;
 	h = barHeight - 2;
@@ -409,20 +412,20 @@ void DisplayService::testColors() {
 
 		int c = i * 256 / barWidth;
 
-		_graphics->fillRectangle(x + i, y,             x + i,  y + hh,       RGB(c, 0, 0));
-		_graphics->fillRectangle(x + i, y + hh,        x + i,  y + h,        RGB(255 - c, 0, 0));
+		_graphics->fillRectangle(x + i, y,             x + i,  y + hh,       Color::fromRGB(c, 0, 0));
+		_graphics->fillRectangle(x + i, y + hh,        x + i,  y + h,        Color::fromRGB(255 - c, 0, 0));
 
-		_graphics->fillRectangle(x + i, y + 50,        x + i,  y + 50 + hh,  RGB(0, c, 0));
-		_graphics->fillRectangle(x + i, y + hh + 50,   x + i,  y + 50 + h,   RGB(0, 255 - c, 0));
+		_graphics->fillRectangle(x + i, y + 50,        x + i,  y + 50 + hh,  Color::fromRGB(0, c, 0));
+		_graphics->fillRectangle(x + i, y + hh + 50,   x + i,  y + 50 + h,   Color::fromRGB(0, 255 - c, 0));
 
-		_graphics->fillRectangle(x + i, y + 100,       x + i,  y + 100 + hh, RGB(0, 0, c));
-		_graphics->fillRectangle(x + i, y + hh + 100,  x + i,  y + 100 + h,  RGB(0, 0, 255 - c));
+		_graphics->fillRectangle(x + i, y + 100,       x + i,  y + 100 + hh, Color::fromRGB(0, 0, c));
+		_graphics->fillRectangle(x + i, y + hh + 100,  x + i,  y + 100 + h,  Color::fromRGB(0, 0, 255 - c));
 
-		_graphics->fillRectangle(x + i, y + 150,       x + i,  y + 150 + hh, RGB(c, c, c));
-		_graphics->fillRectangle(x + i, y + hh + 150,  x + i,  y + 150 + h,  RGB(255 - c, 255 - c, 255 - c));
+		_graphics->fillRectangle(x + i, y + 150,       x + i,  y + 150 + hh, Color::fromRGB(c, c, c));
+		_graphics->fillRectangle(x + i, y + hh + 150,  x + i,  y + 150 + h,  Color::fromRGB(255 - c, 255 - c, 255 - c));
 	}
 
-	delayMS(2500);
+	Task::delay(Ticks::fromMiliseconds(2500));
 }
 
 /// ----------------------------------------------------------------------
@@ -434,14 +437,14 @@ void DisplayService::testOpacity() {
 	constexpr int dd = w / 2;
 
 	drawBackground("Opacity");
-	delayMS(250);
+	Task::delay(Ticks::fromMiliseconds(250));
 
 	UInt8 opacity = 128;
 
 	Color colors[3];
-	colors[0] = ARGB(opacity, 255, 0, 0);
-	colors[1] = ARGB(opacity, 0, 255, 0);
-	colors[2] = ARGB(opacity, 0, 0, 255);
+	colors[0] = Color::fromARGB(opacity, 255, 0, 0);
+	colors[1] = Color::fromARGB(opacity, 0, 255, 0);
+	colors[2] = Color::fromARGB(opacity, 0, 0, 255);
 
 	_graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
 
@@ -456,7 +459,7 @@ void DisplayService::testOpacity() {
 		y += dd;
 	}
 
-	delayMS(2500);
+	Task::delay(Ticks::fromMiliseconds(2500));
 }
 
 
@@ -503,15 +506,15 @@ void DisplayService::testPoints() {
 ///
 void DisplayService::testLines() {
 
-	int ticks;
+	Ticks ticks;
 
 	// Vertical lines
     //
     drawBackground("Vertical lines");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 5000; i++) {
         int x = __rand() % _maxX;
         int y1 = __rand() % _maxY;
@@ -520,16 +523,16 @@ void DisplayService::testLines() {
         Color c = __getRandomColor();
         _graphics->drawVLine(x, y1, y2, c);
     }
-    _verticalLinesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _verticalLinesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 
     // Horizontal lines
     //
     drawBackground("Horizontal lines");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 5000; i++) {
         int x1 = __rand() % _maxX;
         int x2 = __rand() % _maxY;
@@ -538,16 +541,16 @@ void DisplayService::testLines() {
         Color c = __getRandomColor();
         _graphics->drawHLine(x1, x2, y, c);
     }
-    _horizontalLinesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _horizontalLinesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 
     // Lines
     //
     drawBackground("Random lines");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 5000; i++) {
         int x1 = __rand() % _maxX;
         int y1 = __rand() % _maxY;
@@ -557,8 +560,8 @@ void DisplayService::testLines() {
         Color c = __getRandomColor();
         _graphics->drawLine(x1, y1, x2, y2, c);
     }
-    _linesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _linesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 }
 
 
@@ -570,13 +573,13 @@ void DisplayService::testThickLines() {
 	// Thick lines
     //
     drawBackground("Thick lines");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
 
     _graphics->drawLine(10, 10, 200, 376, 5, Colors::white);
 
-    delayMS(1000);
+    Task::delay(Ticks::fromMiliseconds(1000));
 }
 
 
@@ -585,15 +588,15 @@ void DisplayService::testThickLines() {
 ///
 void DisplayService::testRectangles() {
 
-	int ticks;
+	Ticks ticks;
 
 	// Restangles buits
 	//
 	drawBackground("Rectangles");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
         int x1 = __rand() % _maxX;
         int y1 = __rand() % _maxY;
@@ -603,16 +606,16 @@ void DisplayService::testRectangles() {
         Color c = __getRandomColor();
         _graphics->drawRectangle(x1, y1, x2, y2, c);
     }
-    _rectanglesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _rectanglesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 
     // Rectangles plens
     //
     drawBackground("Filled rectangles");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
         int x1 = __rand() % _maxX;
         int y1 = __rand() % _maxY;
@@ -622,8 +625,8 @@ void DisplayService::testRectangles() {
         Color c = __getRandomColor();
         _graphics->fillRectangle(x1, y1, x2, y2, c);
     }
-    _filledRectanglesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _filledRectanglesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 }
 
 
@@ -632,15 +635,15 @@ void DisplayService::testRectangles() {
 ///
 void DisplayService::testEllipses() {
 
-	int ticks;
+	Ticks ticks;
 
     // El·lipses buides
     //
     drawBackground("Ellipses");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
         int cx = __rand() % _maxX;
         int cy = __rand() % _maxY;
@@ -650,16 +653,16 @@ void DisplayService::testEllipses() {
         Color c = __getRandomColor();
         _graphics->drawEllipse(cx - rx, cy - ry, cx + rx, cy + ry, c);
     }
-    _ellipsesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _ellipsesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 
     // Elipses plenes
     //
     drawBackground("Filled ellipses");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
         int cx = __rand() % _maxX;
         int cy = __rand() % _maxY;
@@ -669,8 +672,8 @@ void DisplayService::testEllipses() {
         Color c = __getRandomColor();
        	_graphics->fillEllipse(cx - rx, cy - ry, cx + rx, cy + ry, c);
     }
-    _filledEllipsesTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _filledEllipsesTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 }
 
 
@@ -679,7 +682,7 @@ void DisplayService::testEllipses() {
 ///
 void DisplayService::testPolygons() {
 
-	int ticks;
+	Ticks ticks;
 	static Point __points[8] = {
 		{100, 100},
 		{100, 160},
@@ -692,32 +695,32 @@ void DisplayService::testPolygons() {
     // Poligons buides
     //
     drawBackground("Polygons");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 1; i++) {
 
         Color c = __getRandomColor();
     	_graphics->drawPolygon(__points, 6, c);
     }
-    _polygonsTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _polygonsTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 
     // Elipses plenes
     //
     drawBackground("Filled polygons");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
-    ticks = getTickCount();
+    ticks = Ticks::now();
     for (int i = 0; i < 1; i++) {
 
     	Color c = __getRandomColor();
     	_graphics->fillPolygon(__points, 6, c);
     }
-    _filledPolygonsTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _filledPolygonsTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
 }
 
 
@@ -729,7 +732,7 @@ extern "C" const unsigned char bitmap1[];
 ///
 void DisplayService::testBitmaps() {
 
-	int ticks;
+	Ticks ticks;
 	const UInt8 *data = bitmap1;
 
 	int width = (int) (data[0] | (data[1] << 8));
@@ -739,11 +742,11 @@ void DisplayService::testBitmaps() {
 	Bitmap bitmap(width, height, ColorFormat::rgb565, &data[6]);
 
 	drawBackground("Bitmaps");
-    delayMS(250);
+    Task::delay(Ticks::fromMiliseconds(250));
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
 
-    ticks = getTickCount();
+    ticks = Ticks::now();
 
     int x = (_maxX + 1) / 2;
     int y = (_maxY + 1) / 2;
@@ -752,6 +755,13 @@ void DisplayService::testBitmaps() {
 		y - bitmap.getHeight() / 2,
 		bitmap);
 
-    _bitmapTicks = getTickCount() - ticks;
-    delayMS(1000);
+    _bitmapTicks = Ticks::now() - ticks;
+    Task::delay(Ticks::fromMiliseconds(1000));
+}
+
+
+UInt32 DisplayService::toMS(
+	Ticks ticks) {
+
+	return (UInt32) ticks;
 }

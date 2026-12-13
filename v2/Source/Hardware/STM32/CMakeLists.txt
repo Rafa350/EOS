@@ -28,7 +28,7 @@ if(EOS_HARDWARE_GPIO OR
 endif()
 
 if(EOS_HARDWARE_CAN)
-    if(EOS_PLATFORM_NAME MATCHES "STM32G0")
+    if(EOS_PLATFORM_NAME MATCHES "STM32G0B1")
         add_subdirectory("FDCAN")
     endif()
 endif()

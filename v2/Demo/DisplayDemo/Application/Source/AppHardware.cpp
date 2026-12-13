@@ -57,8 +57,8 @@ export namespace app {
     constexpr auto devLTDC = DeviceLTDC::pInst;
     constexpr auto devLTDCLayer = DeviceLTDCLayer::pInst;
 
-    constexpr auto pinDEPolarity = LTDCDevice::PinPolarity::activeLow;
-    constexpr auto pinPCPolarity = LTDCDevice::PinPolarity::activeLow;
+    constexpr auto pinDEPolarity    = LTDCDevice::PinPolarity::activeLow;
+    constexpr auto pinPCPolarity    = LTDCDevice::PinPolarity::activeLow;
     constexpr auto pinHSYNCPolarity = LTDCDevice::PinPolarity::activeLow;
     constexpr auto pinVSYNCPolarity = LTDCDevice::PinPolarity::activeLow;
 

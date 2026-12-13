@@ -30,7 +30,7 @@ export namespace eos {
         character
     };
 
-    struct KeyboardContext {
+    struct KeyboardContext{
         KeyAction action;
         KeyType type;
         UInt8 code;
@@ -58,19 +58,21 @@ export namespace eos {
 
     struct PointerContext {
         PointerAction action;
+        Point position;
     };
 
 
     class InputVisual: public Visual {
         private:
             void processKeyboardMessage(FormKeyboardMessage *message);
-            void processPointerdMessage(FormMessage *message);
+            void processPointerMessage(FormPointerMessage *message);
             void processSelectorMessage(FormSelectorMessage *message);
 
         protected:
             void onMessage(FormMessage &message) override;
             virtual void onKeyboard(KeyboardContext *context);
             virtual void onPointer(PointerContext *context);
+            virtual void onSelector(SelectorContext *context);
 
         public:
             InputVisual(const Point &position, const Size &size);
@@ -110,6 +112,10 @@ void InputVisual::onMessage(
 
         case FormMessageID::selector:
             processSelectorMessage(&message.selector);
+            break;
+
+        case FormMessageID::pointer:
+            processPointerMessage(&message.pointer);
             break;
 
         default:
@@ -152,15 +158,29 @@ void InputVisual::processKeyboardMessage(
 }
 
 
-void InputVisual::processPointerdMessage(
-    FormMessage *message) {
+/// ---------------------------------------------------------------------------
+/// @brief    Procesa el missatge del punter.
+/// @param    message: El missatge.
+///
+void InputVisual::processPointerMessage(
+    FormPointerMessage *message) {
 
+    PointerContext context;
+
+    onPointer(&context);
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    Procesa el missatge del selector.
+/// @param    message: El missatge.
+///
 void InputVisual::processSelectorMessage(
     FormSelectorMessage *message) {
 
+    SelectorContext context;
+
+    onSelector(&context);
 }
 
 
@@ -170,6 +190,19 @@ void InputVisual::processSelectorMessage(
 ///
 void InputVisual::onKeyboard(
     KeyboardContext *context) {
+
+    // -----------------
+    // Accio per defecte
+    // -----------------
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida al rebre una entrada del selector.
+/// @param    context: El context del selector.
+///
+void InputVisual::onSelector(
+    SelectorContext *context) {
 
     // -----------------
     // Accio per defecte

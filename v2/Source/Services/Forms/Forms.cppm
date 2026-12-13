@@ -94,6 +94,8 @@ export namespace eos {
             void childPropertyChangedEventHandler(PropertyObserver *sender, PropertyObserver::PropertyChangedEventArgs *args);
 
         protected:
+            virtual void onActivated(Form *deactivatedForm);
+            virtual void onDeactivated(Form *activatedForm);
             void onAddChild(Visual *child) override;
             virtual void onChildPropertyChanged(Visual *child, void *property);
             void onMessage(FormMessage &message) override;
@@ -101,8 +103,6 @@ export namespace eos {
         public:
             Form();
             Form(void *dataContext);
-            Form(const Form &) = delete;
-            Form(const Form &&) = delete;
 
             inline void setDataContext(void *value) { setProperty(_dataContext, value); }
             inline void setActiveControl(Control *value) { setProperty(_activeControl, value); }

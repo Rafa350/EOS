@@ -1,18 +1,19 @@
 module;
 
-
 #include "FreeRTOS.h"
 #include "task.h"
 
 
 export module Eos.System.Core.Kernel;
 
+import Eos.Types;
+
 
 export namespace eos {
 
 	class Kernel final {
 		public:
-			static constexpr uint32_t tickFrequency = configTICK_RATE_HZ;
+			static constexpr UInt32 tickFrequency = configTICK_RATE_HZ;
 
 		public:
 			enum class State {
@@ -31,8 +32,8 @@ export namespace eos {
 			static void suspendAll();
 			static void resumeAll();
 
-			static uint32_t getTickCount();
-			static uint32_t getTickCountISR();
+			static UInt32 getTickCount();
+			static UInt32 getTickCountISR();
 
 			static State getState();
 
@@ -43,10 +44,13 @@ export namespace eos {
 }
 
 
+using namespace eos;
+
+
 /// ----------------------------------------------------------------------
 /// \brief    Inicia el planificador
 ///
-void eos::Kernel::startScheduler(){
+void Kernel::startScheduler(){
 
 	if (xTaskGetSchedulerState() == taskSCHEDULER_NOT_STARTED)
 		vTaskStartScheduler();
@@ -56,7 +60,7 @@ void eos::Kernel::startScheduler(){
 /// ----------------------------------------------------------------------
 /// \brief    Para el planificador
 ///
-void eos::Kernel::stopScheduler() {
+void Kernel::stopScheduler() {
 
 	if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
 		vTaskEndScheduler();
@@ -67,7 +71,7 @@ void eos::Kernel::stopScheduler() {
 /// \brief    Obte el nombre de tics desde el inici de l'aplicacio
 /// \return   El valor.
 ///
-uint32_t eos::Kernel::getTickCount() {
+UInt32 Kernel::getTickCount() {
 
 	return xTaskGetTickCount();
 }
@@ -77,7 +81,7 @@ uint32_t eos::Kernel::getTickCount() {
 /// \brief    Obte el nombre de tics desde el inici de l'aplicacio
 /// \return   El valor.
 ///
-uint32_t eos::Kernel::getTickCountISR() {
+UInt32 Kernel::getTickCountISR() {
 
 	return xTaskGetTickCountFromISR();
 }
@@ -87,7 +91,7 @@ uint32_t eos::Kernel::getTickCountISR() {
 /// \brief    Obte l'estat del planificador.
 /// \return   L'estat.
 ///
-eos::Kernel::State eos::Kernel::getState() {
+Kernel::State Kernel::getState() {
 
 	switch (xTaskGetSchedulerState()) {
 		case taskSCHEDULER_RUNNING:

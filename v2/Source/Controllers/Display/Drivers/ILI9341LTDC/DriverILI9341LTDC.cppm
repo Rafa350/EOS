@@ -1,7 +1,8 @@
 export module Eos.Controllers.Display.Drivers.ILI9341LTDC;
 
-import Eos.Controllers.Display;
-import Eos.Controllers.Display.Drivers.ILI9341;
+export import Eos.Controllers.Display;
+export import Eos.Controllers.Display.Drivers.ILI9341;
+
 import Eos.Hardware.LTDC;
 import Eos.System.Graphics.Color;
 import Eos.Types;
@@ -14,13 +15,13 @@ export namespace eos {
 
     class DisplayDriver_ILI9341LTDC: public DisplayDriver {
         private:
-            Device_ILI9341 * const _devILI9341;
+            DisplayDevice_ILI9341 * const _devILI9341;
             LTDCDevice * const _devLTDC;
             LTDCLayerDevice * const _devLTDCLayer;
             DisplayBuffer * const _frameBuffer;
 
         public:
-            DisplayDriver_ILI9341LTDC(Device_ILI9341 *devILI9341,
+            DisplayDriver_ILI9341LTDC(DisplayDevice_ILI9341 *devILI9341,
             	LTDCDevice *devLTDC, LTDCLayerDevice *devLTDCLayer,
 				DisplayBuffer *frameBuffer);
 

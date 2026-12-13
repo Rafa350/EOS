@@ -1,6 +1,7 @@
 export module Eos.Controllers.Display.Drivers.ILI9341;
 
-import Eos.Controllers.Display;
+export import Eos.Controllers.Display;
+
 import Eos.Hardware.DMA;
 import Eos.Hardware.GPIO;
 import Eos.Hardware.SPI;
@@ -15,18 +16,18 @@ using namespace eos::hardware::spi;
 
 export namespace eos {
 
-    class Device_ILI9341;
+    class DisplayDevice_ILI9341;
 
     class DisplayDriver_ILI9341: public DisplayDriver {
     	private:
-            Device_ILI9341 * const _devILI9341;
+            DisplayDevice_ILI9341 * const _devILI9341;
             Int16 _displayWidth;
             Int16 _displayHeight;
     		Int16 _maxX;
     		Int16 _maxY;
 
         public:
-            DisplayDriver_ILI9341(Device_ILI9341 *devILI9341, Int16 displayWidth, Int16 displayHeight);
+            DisplayDriver_ILI9341(DisplayDevice_ILI9341 *devILI9341, Int16 displayWidth, Int16 displayHeight);
 
             void initialize() override;
             void deinitialize() override;
@@ -58,7 +59,7 @@ export namespace eos {
             void selectRegion(Int16 x1, Int16 y1, Int16 x2, Int16 y2);
     };
 
-    class Device_ILI9341: private NonCopyableClass {
+    class DisplayDevice_ILI9341: private NonCopyableClass {
         public:
             struct OpCode {
                 static constexpr UInt8 DELAY = 0xFF;
@@ -151,19 +152,19 @@ export namespace eos {
             };
 
         protected:
-            Device_ILI9341();
+            DisplayDevice_ILI9341();
 
             void writeScript(const UInt8 *script, UInt32 scriptSize);
 
         public:
-            virtual ~Device_ILI9341() = default;
+            virtual ~DisplayDevice_ILI9341() = default;
 
             virtual void writeCommand(UInt8 cmd) = 0;
             virtual void writeData(UInt8 data) = 0;
             virtual void writeData(const UInt8 *data, UInt32 dataSize) = 0;
     };
 
-    class Device_ILI9341_SPI: public Device_ILI9341 {
+    class DisplayDevice_ILI9341_SPI: public DisplayDevice_ILI9341 {
         protected:
             PinDevice * const _pinCS;
             PinDevice * const _pinRS;
@@ -171,7 +172,7 @@ export namespace eos {
             SPIDevice * const _devSPI;
 
         public:
-            Device_ILI9341_SPI(PinDevice *pinCS, PinDevice *pinRS, PinDevice *pinRST, SPIDevice *devSPI);
+            DisplayDevice_ILI9341_SPI(PinDevice *pinCS, PinDevice *pinRS, PinDevice *pinRST, SPIDevice *devSPI);
 
             void initialize(const UInt8 *script, UInt32 scriptSize);
             void deinitialize();
@@ -181,12 +182,12 @@ export namespace eos {
             void writeData(const UInt8 *data, UInt32 dataSize) override;
     };
 
-    class Device_ILI9341_SPIDMA: public Device_ILI9341_SPI {
+    class DisplayDevice_ILI9341_SPIDMA: public DisplayDevice_ILI9341_SPI {
         protected:
             DMADevice * const _devDMA;
 
         public:
-            Device_ILI9341_SPIDMA(PinDevice *pinCS, PinDevice *pinRS, PinDevice *pinRST, SPIDevice *devSPI, DMADevice *devDMA);
+            DisplayDevice_ILI9341_SPIDMA(PinDevice *pinCS, PinDevice *pinRS, PinDevice *pinRST, SPIDevice *devSPI, DMADevice *devDMA);
 
             void writeData(const UInt8 *data, UInt32 dataSize) override;
     };

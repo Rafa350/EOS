@@ -10,7 +10,7 @@ using namespace eos;
 /// ----------------------------------------------------------------------
 /// \brief    Constructor.
 ///
-Device_ILI9341::Device_ILI9341() {
+DisplayDevice_ILI9341::DisplayDevice_ILI9341() {
 
 }
 
@@ -20,7 +20,7 @@ Device_ILI9341::Device_ILI9341() {
 /// \param    script: L'script.
 /// \param    scriptSize: El tamany del script en bytes.
 ///
-void Device_ILI9341::writeScript(
+void DisplayDevice_ILI9341::writeScript(
     const UInt8 *script,
     UInt32 scriptSize) {
 

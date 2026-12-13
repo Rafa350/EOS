@@ -7,6 +7,7 @@ import Eos.System.Graphics.Canvas;
 import Eos.System.Graphics.Point;
 import Eos.System.Graphics.Rect;
 import Eos.System.Graphics.Size;
+import Eos.Types;
 
 
 export namespace eos {
@@ -16,6 +17,7 @@ export namespace eos {
     enum class FormMessageID {
     	selector,
 		keyboard,
+		pointer,
 		activated,
 		deactivated,
 		initialize
@@ -42,12 +44,27 @@ export namespace eos {
     	KeyboardMessageID id;
     };
 
+	struct FormPointerMessage {
+
+	};
+
+	struct ActivatedMessage {
+		Visual *deactivatedForm;
+	};
+
+	struct DeactivatedMessage {
+		Visual *activatedForm;
+	};
+
     struct FormMessage {
     	FormMessageID id;
         Visual *target;
     	union {
     		FormSelectorMessage selector;
+			FormPointerMessage pointer;
     		FormKeyboardMessage keyboard;
+			ActivatedMessage activated;
+			DeactivatedMessage deactivated;
     	};
     };
 	using FormsMessageQueue = Queue<FormMessage>;
@@ -56,7 +73,7 @@ export namespace eos {
 	using VisualList = IntrusiveForwardList<Visual, 0>;
     using VisualListItem = IntrusiveForwardListItem<Visual, 0>;
 
-    class Visual: public VisualListItem, public PropertyObserver {
+    class Visual: public VisualListItem, public PropertyObserver, public NonCopyableClass {
     	private:
     		Point _position;
     		Size _size;

@@ -112,26 +112,35 @@ bool FormsService::postSelectorMessage(
 void FormsService::setActiveForm(
 	Form *form) {
 
-	// Notifica que es desactivara el form
+	auto deactivatedForm = _activeForm;
+	auto activatedForm = form;
+
+	// Canvia el form actiu.
 	//
-	if (_activeForm != nullptr) {
+	_activeForm = form;
+
+	// Notifica el canvi al form desactivat
+	//
+	if (deactivatedForm != nullptr) {
 		FormMessage message = {
 			.id {FormMessageID::deactivated},
-			.target {_activeForm}
+			.target {deactivatedForm},
+			.deactivated {
+				.activatedForm {activatedForm}
+			}
 		};
 		sendMessage(message);
 	}
 
-	// Selecciona el form actiu
+	// Notifica el canvi al form activat
 	//
-	_activeForm = form;
-
-	// Notifica que s'ha activat el form
-	//
-	if (_activeForm != nullptr) {
+	if (activatedForm != nullptr) {
 		FormMessage message = {
 			.id {FormMessageID::activated},
-			.target {_activeForm}
+			.target {activatedForm},
+			.activated {
+				.deactivatedForm {deactivatedForm}
+			}
 		};
 		sendMessage(message);
 	}

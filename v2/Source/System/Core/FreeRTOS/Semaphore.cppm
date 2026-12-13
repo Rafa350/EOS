@@ -1,18 +1,14 @@
 module;
 
-
 #include "FreeRTOS.h"
 #include "semphr.h"
 
 
 export module Eos.System.Core.Semaphore;
 
-
-export import Eos.Result;
-
-
-import Eos.Types;
+import Eos.Result;
 import Eos.System.Core.Ticks;
+import Eos.Types;
 
 
 export namespace eos {

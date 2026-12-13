@@ -2,13 +2,13 @@ target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES
     BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}
     FILES
-        Bits.cpp
-        Callbacks.cpp
-        Concepts.cpp
-        Events.cpp
+        Bits.cppm
+        Callbacks.cppm
+        Concepts.cppm
+        Events.cppm
         Math.cppm
         Platform.cppm
-        Result.cpp
+        Result.cppm
         Toolchain.cppm
         Types.cppm
 )

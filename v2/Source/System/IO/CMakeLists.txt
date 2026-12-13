@@ -8,10 +8,12 @@ target_sources(${TARGET_NAME}
         eosParser.cpp
 )
 
-target_sources(${TARGET_NAME}
-    PUBLIC FILE_SET CXX_MODULES FILES
-        stream_serial.cpp
-)
+if(EOS_USE_IO_SERIAL)
+    target_sources(${TARGET_NAME}
+        PUBLIC FILE_SET CXX_MODULES FILES
+            stream_serial.cpp
+    )
+endif()
 
 target_sources(${TARGET_NAME}
     PUBLIC

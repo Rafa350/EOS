@@ -80,6 +80,7 @@ export namespace eos {
 
         protected:
             void onKeyboard(KeyboardContext *context) override;
+			void onSelector(SelectorContext *context) override;
             void onRender(Graphics *graphics) override;
             void onPropertyChanged(void *property) override;
             virtual void onCommand(UInt8 id);
@@ -181,8 +182,8 @@ void MenuControl::onItemSelected() {
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Es crida quant hi ha que procesar un missatge
-/// @param    message: El missatge a processar.
+/// @brief    Es crida quant hi ha un event del teclat.
+/// @param    context: El context del teclat
 ///
 void MenuControl::onKeyboard(
 	KeyboardContext *context) {
@@ -204,29 +205,32 @@ void MenuControl::onKeyboard(
 			Control::onKeyboard(context);
 			break;
 	}
+}
 
-/*		case FormMessageID::selector:
-			switch (message.selector.id) {
-				case SelectorMessageID::inc:
-					next();
-					break;
 
-				case SelectorMessageID::dec:
-					prev();
-					break;
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant hi ha un event del selector
+/// @param    context: El context del selector.
+///
+void MenuControl::onSelector(
+	SelectorContext *context) {
 
-				case SelectorMessageID::press:
-					action();
-					break;
+	switch (context->action) {
+		case SelectorAction::rotateLeft:
+			prev();
+			break;
 
-				default:
-					Control::onMessage(message);
-			}
+		case SelectorAction::rotateRight:
+			next();
+			break;
+
+		case SelectorAction::press:
+			action();
 			break;
 
 		default:
-			Control::onMessage(message);
-	}*/
+			Control::onSelector(context);
+	}
 }
 
 

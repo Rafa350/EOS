@@ -85,5 +85,33 @@ void Form::onMessage(
 			if (_activeControl != nullptr)
 				_activeControl->message(message);
 			break;
+
+		case FormMessageID::activated:
+			onActivated(reinterpret_cast<Form*>(message.activated.deactivatedForm));
+			break;
+
+		case FormMessageID::deactivated:
+			onDeactivated(reinterpret_cast<Form*>(message.deactivated.activatedForm));
+			break;
 	}
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant el form a estat activat.
+/// @param    deactivatedForm: El form que s'ha desactivat.
+///
+void Form::onActivated(
+	Form *deactivatedForm) {
+
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Es crida quant el form a estat desactivat.
+/// @param    activatedForm: El form que s'ha activat.
+///
+void Form::onDeactivated(
+	Form *activatedForm) {
+
 }

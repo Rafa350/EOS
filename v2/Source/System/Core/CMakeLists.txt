@@ -1,14 +1,11 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-		eosCore.cpp
-		eosPoolAllocator.cpp
-		eosTicks.cpp
-)
-
-target_sources(${TARGET_NAME}
+		Core.cppm
+		PoolAllocator.cppm
+		Ticks.cppm
     PUBLIC
-		eosErrorHandler.cpp
-		eosGlobalAlloc.cpp
+		ErrorHandler.cpp
+		GlobalAlloc.cpp
 )
 
 if(EOS_RTOS_NAME MATCHES "FreeRTOS")

@@ -1,13 +1,11 @@
 module;
 
-
 #include "FreeRTOS.h"
 #include "timers.h"
 #include "atomic.h"
 
 
 export module Eos.System.Core.Timer;
-
 
 import Eos.Callbacks;
 import Eos.Types;

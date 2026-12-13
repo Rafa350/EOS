@@ -8,6 +8,7 @@ module Eos.Hardware.Clock;
 
 using namespace eos;
 using namespace eos::hardware::clock;
+using namespace eos::hardware::clock::internal;
 
 
 static_assert(platformCheck("STM32F4xxxx"));
