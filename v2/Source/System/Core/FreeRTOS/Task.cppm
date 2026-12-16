@@ -20,7 +20,7 @@ import Eos.System.Core.Ticks;
 namespace eos {
 
 	struct StorageIndex {
-		static constexpr uint32_t ptrThis = 0;
+		static constexpr UInt32 ptrThis = 0;
 	};
 
 	export class Task final: private NonCopyableClass {
@@ -55,17 +55,17 @@ namespace eos {
 		private:
 			IEvent * const _event;
 			TaskHandle_t const _handler;
-			uint32_t _lastWeakTick;
+			UInt32 _lastWeakTick;
 
 		private:
-			[[nodiscard]] TaskHandle_t createHandler(uint32_t stackDepth, Priority priority, const char *name);
+			[[nodiscard]] TaskHandle_t createHandler(UInt32 stackDepth, Priority priority, const char *name);
 
-			static uint32_t getPriorityValue(Priority priority);
+			static UInt32 getPriorityValue(Priority priority);
 
 			static void taskFunction(void *params);
 
 		public:
-			Task(uint32_t stackDepth, Priority priority, const char *name, IEvent &event);
+			Task(UInt32 stackDepth, Priority priority, const char *name, IEvent &event);
 			~Task();
 
 		public:
@@ -90,6 +90,9 @@ namespace eos {
 }
 
 
+using namespace eos;
+
+
 /// ---------------------------------------------------------------------------
 /// @brief    Constructor.
 /// @param    stackDepth: Profunditat del stack.
@@ -97,8 +100,8 @@ namespace eos {
 /// @param    name: Nom de la tasca.
 /// @param    event: Event d'execucio de la tasca
 ///
-eos::Task::Task(
-	uint32_t stackDepth,
+Task::Task(
+	UInt32 stackDepth,
 	Priority priority,
 	const char *name,
 	IEvent &event):
@@ -112,7 +115,7 @@ eos::Task::Task(
 /// ---------------------------------------------------------------------------
 /// @brief    Destructor.
 ///
-eos::Task::~Task() {
+Task::~Task() {
 
 	kill();
 }
@@ -122,7 +125,7 @@ eos::Task::~Task() {
 /// @brief    Obte l'estat.
 /// @return   El resultat.
 ///
-eos::Task::State eos::Task::getState() const {
+Task::State Task::getState() const {
 
 	switch (eTaskGetState(_handler)) {
 		case eRunning:
@@ -149,7 +152,7 @@ eos::Task::State eos::Task::getState() const {
 /// ---------------------------------------------------------------------------
 /// \brief    Suspend l'execucio de la tasca.
 //
-void eos::Task::suspend() const {
+void Task::suspend() const {
 
 	vTaskSuspend(_handler);
 }
@@ -158,7 +161,7 @@ void eos::Task::suspend() const {
 /// ---------------------------------------------------------------------------
 /// \brief    Resumeix l'execucio de la tasca.
 //
-void eos::Task::resume() const {
+void Task::resume() const {
 
 	vTaskResume(_handler);
 }
@@ -167,7 +170,7 @@ void eos::Task::resume() const {
 /// ---------------------------------------------------------------------------
 /// \brief    Finalitza permanentment l'execucio de la tasca.
 //
-void eos::Task::kill() {
+void Task::kill() {
 
 	if (isAlive()) {
 		CriticalSection::enter();
@@ -182,7 +185,7 @@ void eos::Task::kill() {
 /// \brief    Retarda la tasca actual.
 /// \param    time: Temps d'espera.
 ///
-void eos::Task::delay(
+void Task::delay(
 	Ticks time) {
 
 	vTaskDelay(static_cast<TickType_t>(time));
@@ -194,7 +197,7 @@ void eos::Task::delay(
 ///           l'ultima activacio de la tasca
 /// \param    time: Temps d'espera.
 ///
-void eos::Task::delayUntil(
+void Task::delayUntil(
 	Ticks time) {
 
 	Task *task = Task::getExecutingTask();
@@ -212,7 +215,7 @@ void eos::Task::delayUntil(
 /// \param    blockTime: Temps maxim de bloqueig.
 /// \return   True si tot es correcte.
 ///
-bool eos::Task::waitNotification(
+bool Task::waitNotification(
 	bool clear,
 	Ticks blockTime) {
 
@@ -225,7 +228,7 @@ bool eos::Task::waitNotification(
 /// ---------------------------------------------------------------------------
 /// \brief    Genera una notificacio.
 ///
-void eos::Task::raiseNotification() {
+void Task::raiseNotification() {
 
 	xTaskNotifyGive(_handler);
 }
@@ -234,7 +237,7 @@ void eos::Task::raiseNotification() {
 /// ---------------------------------------------------------------------------
 /// \brief    Genera una notificacio d'ins d'un ISR
 ///
-void eos::Task::raiseNotificationISR() {
+void Task::raiseNotificationISR() {
 
 	BaseType_t taskWoken = pdFALSE;
 	vTaskNotifyGiveFromISR(_handler, &taskWoken);
@@ -246,7 +249,7 @@ void eos::Task::raiseNotificationISR() {
 /// \brief    Canvia la prioritat de la tasca.
 /// \param    priority: La nova prioritat.
 ///
-void eos::Task::setPriority(
+void Task::setPriority(
 	Priority priority) const {
 
 	vTaskPrioritySet(_handler, getPriorityValue(priority));
@@ -257,7 +260,7 @@ void eos::Task::setPriority(
 /// \brief    Comprova si la tasca es viva.
 /// \return   True si no esta 'Deleted'
 ///
-bool eos::Task::isAlive() const {
+bool Task::isAlive() const {
 
 	return getState() != State::killed;
 }
@@ -268,7 +271,7 @@ bool eos::Task::isAlive() const {
 /// \param    params: Parametres de la tasca. En aquest cas es
 ///           el punter 'this' del objecte 'Task'
 ///
-void eos::Task::taskFunction(
+void Task::taskFunction(
 	void *params) {
 
     Task *task = static_cast<Task*>(params);
@@ -292,7 +295,7 @@ void eos::Task::taskFunction(
 /// \brief    Obte la tasca que s'esta executant al cridar a aquest metode.
 /// \return   El resultat.
 ///
-eos::Task* eos::Task::getExecutingTask() {
+Task* Task::getExecutingTask() {
 
 	return reinterpret_cast<Task*>(
 		pvTaskGetThreadLocalStoragePointer(
@@ -308,8 +311,8 @@ eos::Task* eos::Task::getExecutingTask() {
 /// @param    name: Nom de la tasca.
 /// @return   El handler de la tasca.
 ///
-TaskHandle_t eos::Task::createHandler(
-	uint32_t stackDepth,
+TaskHandle_t Task::createHandler(
+	UInt32 stackDepth,
 	Priority priority,
 	const char *name) {
 
@@ -339,8 +342,8 @@ TaskHandle_t eos::Task::createHandler(
 /// @notes    Atencio: El valor del enumerador Priority esta definit i no es
 ///           por canviar sense motiu.
 ///
-uint32_t eos::Task::getPriorityValue(
+UInt32 Task::getPriorityValue(
 	Priority priority) {
 
-	return tskIDLE_PRIORITY + (uint32_t)priority - (uint32_t)Task::Priority::idle;
+	return tskIDLE_PRIORITY + (UInt32)priority - (UInt32)Task::Priority::idle;
 }

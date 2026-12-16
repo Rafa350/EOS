@@ -90,7 +90,7 @@ using namespace eos;
 /// @param    ms: El valor en ticks.
 /// @return   El resultat.
 ///
-constexpr Ticks eos::Ticks::fromTicks(
+constexpr Ticks Ticks::fromTicks(
     UInt32 ticks) {
 
     return Ticks {ticks};
@@ -102,7 +102,7 @@ constexpr Ticks eos::Ticks::fromTicks(
 /// @param    ms: El valor en milisegons.
 /// @return   El resultat.
 ///
-constexpr Ticks eos::Ticks::fromMiliseconds(
+constexpr Ticks Ticks::fromMiliseconds(
     UInt32 ms) {
 
     return Ticks {ms * Kernel::tickFrequency / 1000};

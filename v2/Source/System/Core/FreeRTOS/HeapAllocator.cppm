@@ -13,46 +13,46 @@ export namespace eos {
 
     class HeapAllocator: private StaticClass<HeapAllocator> {
         private:
-            static uint32_t _allocateCount;
-            static uint32_t _deallocateCount;
+            static UInt32 _allocateCount;
+            static UInt32 _deallocateCount;
 #ifdef EOS_DEBUG
-            static size_t _minSize;
-            static size_t _maxSize;
-            static uint32_t _count8Bytes;
-            static uint32_t _count16Bytes;
-            static uint32_t _count32Bytes;
-            static uint32_t _count48Bytes;
-            static uint32_t _count64Bytes;
+            static UInt32 _minSize;
+            static UInt32 _maxSize;
+            static UInt32 _count8Bytes;
+            static UInt32 _count16Bytes;
+            static UInt32 _count32Bytes;
+            static UInt32 _count48Bytes;
+            static UInt32 _count64Bytes;
 #endif
 
         public:
-            [[nodiscard]] static void * allocate(size_t size);
+            [[nodiscard]] static void * allocate(UInt32 size);
             static bool deallocate(void *ptr);
 
-			static uint32_t getAllocateCount() {
+			static UInt32 getAllocateCount() {
 				return _allocateCount;
 			}
 
-			static uint32_t getDeallocateCount() {
+			static UInt32 getDeallocateCount() {
 				return _deallocateCount;
 			}
 
             static void *getStoragePtr();
-            static size_t getStorageSize();
-            static size_t getAvailableSize();
-            static size_t getAllocatedSize();
+            static UInt32 getStorageSize();
+            static UInt32 getAvailableSize();
+            static UInt32 getAllocatedSize();
     };
 
-    uint32_t HeapAllocator::_allocateCount = 0;
-    uint32_t HeapAllocator::_deallocateCount = 0;
+    UInt32 HeapAllocator::_allocateCount = 0;
+    UInt32 HeapAllocator::_deallocateCount = 0;
 #ifdef EOS_DEBUG
-    size_t HeapAllocator::_minSize = Math::maxU32;
-    size_t HeapAllocator::_maxSize = Math::minU32;
-    uint32_t HeapAllocator::_count8Bytes = 0;
-    uint32_t HeapAllocator::_count16Bytes = 0;
-    uint32_t HeapAllocator::_count32Bytes = 0;
-    uint32_t HeapAllocator::_count48Bytes = 0;
-    uint32_t HeapAllocator::_count64Bytes = 0;
+    UInt32 HeapAllocator::_minSize = Math::maxU32;
+    UInt32 HeapAllocator::_maxSize = Math::minU32;
+    UInt32 HeapAllocator::_count8Bytes = 0;
+    UInt32 HeapAllocator::_count16Bytes = 0;
+    UInt32 HeapAllocator::_count32Bytes = 0;
+    UInt32 HeapAllocator::_count48Bytes = 0;
+    UInt32 HeapAllocator::_count64Bytes = 0;
 #endif
 }
 
@@ -64,13 +64,16 @@ extern "C" {
 #endif
 
 
+using namespace eos;
+
+
 /// ---------------------------------------------------------------------------
 /// \brief    Obte un bloc de memoria
 /// \param    size: Tamany del bloc de momoria.
 /// \return   Punter al bloc de memoria. nullptr en cas d'error.
 ///
-void* eos::HeapAllocator::allocate(
-    size_t size) {
+void* HeapAllocator::allocate(
+    UInt32 size) {
 
 	void *ptr = pvPortMalloc(size);
 	if (ptr != nullptr)
@@ -100,7 +103,7 @@ void* eos::HeapAllocator::allocate(
 /// \brief    Allibera un bloc de memoria.
 /// \param    p: Punter al bloc de memoria.
 ///
-bool eos::HeapAllocator::deallocate(
+bool HeapAllocator::deallocate(
     void *ptr) {
 
 	if (ptr != nullptr) {
@@ -116,7 +119,7 @@ bool eos::HeapAllocator::deallocate(
 /// \brief    Obte l'adressa del magatzem
 /// \return   L'adressa.
 ///
-void * eos::HeapAllocator::getStoragePtr() {
+void * HeapAllocator::getStoragePtr() {
 
 	return ucHeap;
 }
@@ -126,7 +129,7 @@ void * eos::HeapAllocator::getStoragePtr() {
 /// \brief    Obte el nombre de bytes del magetzem.
 /// ºreturn   El valor.
 ///
-size_t eos::HeapAllocator::getStorageSize() {
+UInt32 HeapAllocator::getStorageSize() {
 
 	return configTOTAL_HEAP_SIZE;
 }
@@ -136,7 +139,7 @@ size_t eos::HeapAllocator::getStorageSize() {
 /// \brief    Obte el nombre de bytes disponibles en el heap
 /// \return   El valor.
 ///
-size_t eos::HeapAllocator::getAvailableSize() {
+UInt32 HeapAllocator::getAvailableSize() {
 
 	return xPortGetFreeHeapSize();
 }
@@ -146,7 +149,7 @@ size_t eos::HeapAllocator::getAvailableSize() {
 /// \brief    Obte el nombre de bytes utilitzats en el heap
 /// \return   El valor.
 ///
-size_t eos::HeapAllocator::getAllocatedSize() {
+UInt32 HeapAllocator::getAllocatedSize() {
 
 	return configTOTAL_HEAP_SIZE - xPortGetFreeHeapSize();
 }
