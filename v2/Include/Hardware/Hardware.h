@@ -1,14 +1,14 @@
 #pragma once
 
-#include "eosPlatform.h"
+#include "Platform.h"
 
 
 #if defined(EOS_PLATFORM_PIC32MX) || \
     defined(EOS_PLATFORM_PIC32MZ)
-    #include "hardware_pic32.h"
+    #include "PIC32/hardware.h"
 
 #elif defined(EOS_PLATFORM_STM32)
-	#include "hardware_stm32.h"
+	#include "STM32/hardware.h"
 
 #else
 	#error "Unknown platform"

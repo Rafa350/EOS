@@ -6,7 +6,7 @@ import Eos.Platform;
 import Eos.Types;
 
 
-namespace eos::hardware::clock::internal {
+namespace eos::hardware::clock {
 
     // Identificador del Clock
     //
@@ -40,17 +40,6 @@ namespace eos::hardware::clock::internal {
     using PLLSource_G0xx = PLLSource_Type1;
     using PLLSource_F4xx = PLLSource_Type2;
     using PLLSource_F7xx = PLLSource_Type2;
-
-
-    // Tipos del osciladors HSI
-    //
-    enum class HSI_Type {none, g0, f4};
-    enum class HSI16_Type {none, standard};
-    enum class HSI48_Type {none, standard};
-
-    // Tipus de PLL
-    //
-    enum class PLL_Type {g0, f4, f7};
 
     // Divisor del PLL-P
     //
@@ -86,13 +75,24 @@ namespace eos::hardware::clock::internal {
     using PLLRdivider_F4xx = PLLRdivider_Type1;
 
 
+    // Seleccio del tipus del osciladors HSI a implementar
+    //
+    enum class HSI_Type {none, g0, f4};
+    enum class HSI16_Type {none, standard};
+    enum class HSI48_Type {none, standard};
+
+    // Seleccio del tipus de PLL a implementat
+    //
+    enum class PLL_Type {g0, f4, f7};
+
+
     // Traits depenents de la plataforma
     //
     template <PlatformID platformId_>
-    class PlatformTraitsX;
+    class ClockTraitsX;
 
     template <>
-    class PlatformTraitsX<PlatformID::STM32_F429_ZI> {
+    class ClockTraitsX<PlatformID::STM32_F429_ZI> {
         public:
             static constexpr HSI_Type hsi     = HSI_Type::f4;
             static constexpr HSI16_Type hsi16 = HSI16_Type::none;
@@ -109,7 +109,7 @@ namespace eos::hardware::clock::internal {
     };
 
     template <>
-    class PlatformTraitsX<PlatformID::STM32_G0B1_RE> {
+    class ClockTraitsX<PlatformID::STM32_G0B1_RE> {
         public:
             static constexpr HSI_Type hsi     = HSI_Type::none;
             static constexpr HSI16_Type hsi16 = HSI16_Type::standard;
@@ -125,7 +125,7 @@ namespace eos::hardware::clock::internal {
             using PLLRdivider       = PLLRdivider_G0xx;
     };
 
-    using PlatformTraits = PlatformTraitsX<Platform::id>;
+    using ClockTraits = ClockTraitsX<Platform::id>;
 
 
     // ------------------
@@ -190,10 +190,10 @@ namespace eos::hardware::clock::internal {
     template<>
     class Clock_PLL<PLL_Type::f4>: private StaticClass<Clock_PLL<PLL_Type::f4>> {
         public:
-            using PLLsource   = PlatformTraits::PLLSource;
-            using PLLPdivider = PlatformTraits::PLLPdivider;
-            using PLLQdivider = PlatformTraits::PLLQdivider;
-            using PLLRdivider = PlatformTraits::PLLRdivider;
+            using PLLsource   = ClockTraits::PLLSource;
+            using PLLPdivider = ClockTraits::PLLPdivider;
+            using PLLQdivider = ClockTraits::PLLQdivider;
+            using PLLRdivider = ClockTraits::PLLRdivider;
 
         public:
             static void enablePLL();
@@ -213,10 +213,10 @@ namespace eos::hardware::clock::internal {
     template<>
     class Clock_PLL<PLL_Type::g0>: private StaticClass<Clock_PLL<PLL_Type::g0>> {
         public:
-            using PLLsource   = PlatformTraits::PLLSource;
-            using PLLPdivider = PlatformTraits::PLLPdivider;
-            using PLLQdivider = PlatformTraits::PLLQdivider;
-            using PLLRdivider = PlatformTraits::PLLRdivider;
+            using PLLsource   = ClockTraits::PLLSource;
+            using PLLPdivider = ClockTraits::PLLPdivider;
+            using PLLQdivider = ClockTraits::PLLQdivider;
+            using PLLRdivider = ClockTraits::PLLRdivider;
 
         public:
             static void enablePLL();
@@ -233,14 +233,14 @@ export namespace eos::hardware::clock {
 
     class Clock:
         private StaticClass<Clock>,
-        public internal::Clock_HSI<internal::PlatformTraits::hsi>,
-        public internal::Clock_HSI16<internal::PlatformTraits::hsi16>,
-        public internal::Clock_HSI48<internal::PlatformTraits::hsi48>,
-        public internal::Clock_PLL<internal::PlatformTraits::pll> {
+        public Clock_HSI<ClockTraits::hsi>,
+        public Clock_HSI16<ClockTraits::hsi16>,
+        public Clock_HSI48<ClockTraits::hsi48>,
+        public Clock_PLL<ClockTraits::pll> {
 
         public:
-            using ClockID = internal::PlatformTraits::ClockID;
-            using SystemClockSource = internal::PlatformTraits::SystemClockSource;
+            using ClockID = ClockTraits::ClockID;
+            using SystemClockSource = ClockTraits::SystemClockSource;
             using FlashLatency = flash::Flash::Latency;
 
             enum class HSEBypass {

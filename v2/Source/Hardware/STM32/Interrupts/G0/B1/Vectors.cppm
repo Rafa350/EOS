@@ -1,6 +1,6 @@
 module;
 
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 
 
 export module Eos.Hardware.Interrupts._Vectors;
@@ -8,7 +8,7 @@ export module Eos.Hardware.Interrupts._Vectors;
 import Eos.Platform;
 
 
-static_assert(eos::platformCheck("STM32G0B1xx"));
+static_assert(eos::platformMatch("STM32G0B1xx"));
 
 
 export namespace eos::hardware::interrupts::internal {

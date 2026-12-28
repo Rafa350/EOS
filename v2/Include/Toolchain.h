@@ -16,6 +16,7 @@
 //
 #elif defined(__GNUC__)
     #define EOS_TOOLCHAIN_GNU
+	#define EOS_TOOLCHAIN_ID gcc
 	#define EOS_TOOLCHAIN_DETECTED 1
 
 	#define __PACKED__ __attribute__((packed))

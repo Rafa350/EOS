@@ -1,6 +1,6 @@
 module;
 
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 
 
 export module Eos.Hardware.SPI._PinTraits;
@@ -10,7 +10,7 @@ import Eos.Hardware.SPI._Types;
 import Eos.Platform;
 
 
-static_assert(eos::platformCheck("STM32G0xxxx"));
+static_assert(eos::platformMatch("STM32G0xxxx"));
 
 
 export namespace eos::hardware::spi::internal {

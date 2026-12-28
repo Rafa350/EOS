@@ -74,43 +74,46 @@ void eos::Graphics::drawRectangle(
     int16_t y2,
 	Color color) const {
 
-    // Transforma a coordinades fisiques.
-	//
-	transform(x1, y1);
-	transform(x2, y2);
+	if (!color.isTransparent()) {
 
-	// Normalitza les coordinades.
-	//
-    if (x1 > x2)
-        Math::swap(x1, x2);
-    if (y1 > y2)
-        Math::swap(y1, y2);
+		// Transforma a coordinades fisiques.
+		//
+		transform(x1, y1);
+		transform(x2, y2);
 
-    int16_t xx1, xx2, yy1, yy2;
+		// Normalitza les coordinades.
+		//
+		if (x1 > x2)
+			Math::swap(x1, x2);
+		if (y1 > y2)
+			Math::swap(y1, y2);
 
-    xx1 = x1;
-    xx2 = x2;
-    yy1 = y1;
-    if (clipHLine(xx1, xx2, yy1))
-    	_driver->setHPixels(xx1, yy1, xx2 - xx1 + 1, color);
+		int16_t xx1, xx2, yy1, yy2;
 
-    xx1 = x1;
-    xx2 = x2;
-    yy1 = y2;
-    if (clipHLine(xx1, xx2, yy1))
-    	_driver->setHPixels(xx1, yy1, xx2 - xx1 + 1, color);
+		xx1 = x1;
+		xx2 = x2;
+		yy1 = y1;
+		if (clipHLine(xx1, xx2, yy1))
+			_driver->setHPixels(xx1, yy1, xx2 - xx1 + 1, color);
 
-    xx1 = x1;
-    yy1 = y1;
-    yy2 = y2;
-    if (clipVLine(xx1, yy1, yy2))
-    	_driver->setVPixels(xx1, yy1, yy2 - yy1 + 1, color);
+		xx1 = x1;
+		xx2 = x2;
+		yy1 = y2;
+		if (clipHLine(xx1, xx2, yy1))
+			_driver->setHPixels(xx1, yy1, xx2 - xx1 + 1, color);
 
-    xx1 = x2;
-    yy1 = y1;
-    yy2 = y2;
-    if (clipVLine(xx1, yy1, yy2))
-    	_driver->setVPixels(xx1, yy1, yy2 - yy1 + 1, color);
+		xx1 = x1;
+		yy1 = y1;
+		yy2 = y2;
+		if (clipVLine(xx1, yy1, yy2))
+			_driver->setVPixels(xx1, yy1, yy2 - yy1 + 1, color);
+
+		xx1 = x2;
+		yy1 = y1;
+		yy2 = y2;
+		if (clipVLine(xx1, yy1, yy2))
+			_driver->setVPixels(xx1, yy1, yy2 - yy1 + 1, color);
+	}
 }
 
 
@@ -129,20 +132,24 @@ void eos::Graphics::fillRectangle(
     int16_t y2,
 	Color color) const {
 
-    // Transforma a coordinades fisiques.
-	//
-	transform(x1, y1);
-	transform(x2, y2);
+	if (!color.isTransparent()) {
 
-	// Normalitza les coordinades.
-	//
-    if (x1 > x2)
-        Math::swap(x1, x2);
-    if (y1 > y2)
-        Math::swap(y1, y2);
+		// Transforma a coordinades fisiques.
+		//
+		transform(x1, y1);
+		transform(x2, y2);
 
-    // Dibuixa el rectangle si es visible
-    //
-    if (clipRectangle(x1, y1, x2, y2))
-         _driver->setPixels(x1, y1, x2 - x1 + 1, y2 - y1 + 1, color);
+		// Normalitza les coordinades.
+		//
+		if (x1 > x2)
+			Math::swap(x1, x2);
+		if (y1 > y2)
+			Math::swap(y1, y2);
+
+		// Dibuixa el rectangle si es visible
+		//
+		if (clipRectangle(x1, y1, x2, y2))
+			_driver->setPixels(x1, y1, x2 - x1 + 1, y2 - y1 + 1, color);
+
+	}
 }

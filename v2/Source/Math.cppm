@@ -1,6 +1,7 @@
 module;
 
 #include <cmath>
+#include <cstdlib>
 
 
 export module Eos.Math;
@@ -35,6 +36,9 @@ export namespace eos {
 			static void unPack(UInt16 data, UInt8 &b1, UInt8 &b0);
 			static void unPack(UInt32 data, UInt8 &b3, UInt8 &b2, UInt8 &b1, UInt8 &b0);
 			static void unPack(UInt32 data, UInt16 &w1, UInt16 &w0);
+
+			static void srand(UInt32 seed);
+			static UInt32 rand();
 
 			/// @brief  Intercanvia dos valors.
 			/// @param  a: El primer valor.
@@ -152,4 +156,26 @@ void Math::unPack(
 
 	w1 = (data >> 16) & 0xFFFF;
 	w0 = (data >> 0) & 0xFFFF;
+}
+
+
+/// ----------------------------------------------------------------------
+/// @brief    Inicialitza el generador de nombre aleatoris.
+/// @param    seed: La llavor del generador.
+///
+void Math::srand(
+	UInt32 seed) {
+
+	std::srand(seed);
+
+}
+
+
+/// ----------------------------------------------------------------------
+/// @brief    Obte un nombre aleatori.
+/// @return   El resultat de l'operacio.
+///
+UInt32 Math::rand() {
+
+	return std::rand();
 }

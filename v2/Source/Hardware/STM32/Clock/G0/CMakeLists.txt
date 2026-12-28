@@ -3,5 +3,5 @@ target_sources(${TARGET_NAME}
         Clock_HSI16.cpp
         Clock_HSI48.cpp
         Clock_PLL.cpp
-        Clock_sys.cpp
+        Clock_Core.cpp
 )

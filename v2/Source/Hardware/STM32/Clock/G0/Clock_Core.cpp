@@ -1,6 +1,6 @@
 module;
 
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 
 
 module Eos.Hardware.Clock;
@@ -11,7 +11,7 @@ using namespace eos::hardware::clock;
 using namespace eos::hardware::flash;
 
 
-static_assert(platformCheck("STM32Gxxxxx"));
+static_assert(platformMatch("STM32Gxxxxx"));
 
 
 /// ---------------------------------------------------------------------------

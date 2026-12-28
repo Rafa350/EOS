@@ -77,7 +77,7 @@ Brush::Brush(
 /// @param    brush: L'objecte a asignar.
 /// @return   El propi objecte.
 ///
-Brush& eos::Brush::operator = (
+Brush& Brush::operator = (
 	const Brush &brush) {
 
 	_style = brush._style;

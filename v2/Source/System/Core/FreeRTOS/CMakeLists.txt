@@ -21,5 +21,23 @@ target_sources(${TARGET_NAME}
         ${LIB_DIR}/FreeRTOS/tasks.c
         ${LIB_DIR}/FreeRTOS/timers.c
         ${LIB_DIR}/FreeRTOS/portable/MemMang/heap_1.c
-        ${LIB_DIR}/FreeRTOS/portable/GCC/ARM_CM0/port.c
 )
+
+if(EOS_PLATFORM_NAME MATCHES "^STM32F4")
+    target_sources(${TARGET_NAME}
+        PUBLIC
+            ${LIB_DIR}/FreeRTOS/portable/GCC/ARM_CM4F/port.c
+    )
+
+elseif(EOS_PLATFORM_NAME MATCHES "^STM32G0")
+    target_sources(${TARGET_NAME}
+        PUBLIC
+            ${LIB_DIR}/FreeRTOS/portable/GCC/ARM_CM0/port.c
+    )
+
+elseif(EOS_PLATFORM_NAME MATCHES "^PIC32")
+
+else()
+    message("Unsupported platform.")
+
+endif()

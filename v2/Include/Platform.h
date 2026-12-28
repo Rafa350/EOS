@@ -4,7 +4,7 @@
 
 
 #ifndef EOS_TOOLCHAIN_DETECTED
-#include "eosToolchain.h"
+#include "Toolchain.h"
 #endif
 
 
@@ -35,86 +35,86 @@
     #define EOS_PLATFORM_STM32
 
     // STM32G030xx
-    #if defined(STM32G030J6)
+    #if defined(EOS_PLATFORM_STM32G030J6)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G030
-        #define EOS_PLATFORM_STM32G030J6
-    #elif defined(STM32G030F6)
+        #define EOS_PLATFORM_ID STM32_G030_J6
+    #elif defined(EOS_PLATFORM_STM32G030F6)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G030
-        #define EOS_PLATFORM_STM32G030F6
-    #elif defined(STM32G030K6)
+        #define EOS_PLATFORM_ID STM32_G030_F6
+    #elif defined(EOS_PLATFORM_STM32G030K6)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G030
-        #define EOS_PLATFORM_STM32G030K6
-    #elif defined(STM32G030K8)
+        #define EOS_PLATFORM_ID STM32_G030_K6
+    #elif defined(EOS_PLATFORM_STM32G030K8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G030
         #define EOS_PLATFORM_STM32G030K8
-    #elif defined(STM32G030C6)
+    #elif defined(EOS_PLATFORM_STM32G030C6)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G030
         #define EOS_PLATFORM_STM32G030C6
-    #elif defined(STM32G030C8)
+    #elif defined(EOS_PLATFORM_STM32G030C8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G030
         #define EOS_PLATFORM_STM32G030C8
 
     // STM32G031xx
-    #elif defined(STM32G031J6)
+    #elif defined(EOS_PLATFORM_STM32G031J6)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G031
-        #define EOS_PLATFORM_STM32G031J6
-    #elif defined(STM32G031F6)
+        #define EOS_PLATFORM_ID STM32_G031_J6
+    #elif defined(EOS_PLATFORM_STM32G031F6)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G031
-        #define EOS_PLATFORM_STM32G031F6
-    #elif defined(STM32G031K8)
+        #define EOS_PLATFORM_ID STM32_G031_F6
+    #elif defined(EOS_PLATFORM_STM32G031K8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G031
-        #define EOS_PLATFORM_STM32G031K8
+        #define EOS_PLATFORM_ID STM32_G031_K8
 
     // STM32G051xx
-    #elif defined(STM32G051C8)
+    #elif defined(EOS_PLATFORM_STM32G051C8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G051
-        #define EOS_PLATFORM_STM32G051C8
-    #elif defined(STM32G051K8)
+        #define EOS_PLATFORM_ID STM32_G051_C8
+    #elif defined(EOS_PLATFORM_STM32G051K8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G051
-        #define EOS_PLATFORM_STM32G051K8
+        #define EOS_PLATFORM_ID STM32_G051_K8
 
     // STM32G071xx
-    #elif defined(STM32G071K8)
+    #elif defined(EOS_PLATFORM_STM32G071K8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G071
-        #define EOS_PLATFORM_STM32G071K8
-    #elif defined(STM32G071KB)
+        #define EOS_PLATFORM_ID STM32_G071_K8
+    #elif defined(EOS_PLATFORM_STM32G071KB)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G071
-        #define EOS_PLATFORM_STM32G071KB
-    #elif defined(STM32G071C8)
+        #define EOS_PLATFORM_ID STM32_G071_KB
+    #elif defined(EOS_PLATFORM_STM32G071C8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G071
-        #define EOS_PLATFORM_STM32G071C8
-    #elif defined(STM32G071CB)
+        #define EOS_PLATFORM_ID STM32_G071_C8
+    #elif defined(EOS_PLATFORM_STM32G071CB)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G071
-        #define EOS_PLATFORM_STM32G071CB
-    #elif defined(STM32G071R8)
+        #define EOS_PLATFORM_ID STM32_G071_CB
+    #elif defined(EOS_PLATFORM_STM32G071R8)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G071
-        #define EOS_PLATFORM_STM32G071R8
-    #elif defined(STM32G071RB)
+        #define EOS_PLATFORM_ID STM32_G071_R8
+    #elif defined(EOS_PLATFORM_STM32G071RB)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G071
-        #define EOS_PLATFORM_STM32G071RB
+        #define EOS_PLATFORM_ID STM32_G071_RB
 
 	// STM32G0B1xx
-    #elif defined(STM32G0B1RE)
+    #elif defined(EOS_PLATFORM_STM32G0B1RE)
         #define EOS_PLATFORM_STM32G0
         #define EOS_PLATFORM_STM32G0B1
-        #define EOS_PLATFORM_STM32G0B1RE
+        #define EOS_PLATFORM_ID STM32_G0B1_RE
 
 	// STM32F030xx
 	#elif defined(STM32F030R8)
@@ -132,16 +132,16 @@
         #define EOS_PLATFORM_STM32F103
 
     // STM32F429xx
-    #elif defined(STM32F429ZI)
+    #elif defined(EOS_PLATFORM_STM32F429ZI)
         #define EOS_PLATFORM_STM32F4
         #define EOS_PLATFORM_STM32F429
-        #define EOS_PLATFORM_STM32F429ZI
+        #define EOS_PLATFORM_ID STM32_F429_ZI
 
     // STM32F746xx
-    #elif defined(STM32F746NG)
+    #elif defined(EOS_PLATFORM_STM32F746NG)
         #define EOS_PLATFORM_STM32F7
         #define EOS_PLATFORM_STM32F746
-        #define EOS_PLATFORM_STM32F746NG
+        #define EOS_PLATFORM_ID STM32_F746_NG
 
     // STM32F769xx
     #elif defined(STM32F769xx)

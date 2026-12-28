@@ -11,6 +11,7 @@ import Eos.Controllers.Display.Buffers.ColorDMA2D;
 import Eos.Hardware.GPIO;
 import Eos.Hardware.SPI;
 import Eos.Hardware.LTDC;
+import Eos.Math;
 import Eos.Services.Service;
 import Eos.System.Core.Task;
 import Eos.System.Core.Ticks;
@@ -46,6 +47,8 @@ export namespace app {
 			static constexpr auto DISPLAY_VBP       = 3;   // Vertical back Porch
 			static constexpr auto DISPLAY_HFP       = 2;   // Horizontal front Porch
 			static constexpr auto DISPLAY_VFP       = 2;   // Vertical front Porch
+
+			static constexpr UInt32 _randSeed = 157329534;
 
 			DisplayDriver *_driver;
 	        Graphics *_graphics;
@@ -106,11 +109,8 @@ static constexpr auto TEST_THICKLINES = false;
 static constexpr auto TEST_RECTANGLES = true;
 static constexpr auto TEST_ELLIPSES = true;
 static constexpr auto TEST_POLYGONS = true;
-static constexpr auto TEST_BITMAPS = true;
+static constexpr auto TEST_BITMAPS = false;
 static constexpr auto SHOW_RESULTS = true;
-
-static int seed = 537;
-
 
 // Parametres d'inicialitzacio per interficie LTDC
 //
@@ -162,20 +162,9 @@ static const UInt8 initCommands[] = {
 };
 
 
-
-static void __srand(
-	UInt32 seed) {
-
-}
-
-static UInt32 __rand() {
-
-	return Kernel::getTickCount() ^ 0x5F21A87C;
-}
-
 static Color __getRandomColor() {
 
-	UInt32 c = __rand();
+	UInt32 c = Math::rand();
 	return Color::fromRGB((c & 0x00FF0000) >> 16, (c & 0x0000FF00) >> 8, c & 0x000000FF);
 }
 
@@ -274,6 +263,8 @@ void DisplayService::onExecute() {
     // Inicialitza el controlador de grafics
     //
     _graphics = new Graphics(_driver);
+
+	Math::srand(_randSeed);
 
     _pointsTicks = Ticks::zero();
     _horizontalLinesTicks = Ticks::zero();
@@ -384,6 +375,9 @@ void DisplayService::drawBackground(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    Test de colors i transparencia
+///
 void DisplayService::testColors() {
 
 	drawBackground("Colors");
@@ -475,11 +469,11 @@ void DisplayService::testPoints() {
 
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
 
-    __srand(seed);
+    Math::srand(_randSeed);
     ticks = Ticks::now();
     for (int i = 0; i < 50000; i++) {
-        int x = __rand() % _maxX;
-        int y = __rand() % _maxY;
+        int x = Math::rand() % _maxX;
+        int y = Math::rand() % _maxY;
 
         Color c = __getRandomColor();
         _graphics->drawPoint(x, y, c);
@@ -487,12 +481,12 @@ void DisplayService::testPoints() {
     _pointsTicks = Ticks::now() - ticks;
     Task::delay(Ticks::fromMiliseconds(250));
 
-    __srand(seed);
+    Math::srand(_randSeed);
     for (int i = 0; i < 50000; i++) {
-        int x = __rand() % _maxX;
-        int y = __rand() % _maxY;
+        int x = Math::rand() % _maxX;
+        int y = Math::rand() % _maxY;
 
-        __rand(); // Mantre la sequencia de 3 rand's per cicle
+        Math::rand(); // Mantre la sequencia de 3 rand's per cicle
 
         _graphics->drawPoint(x, y, Colors::black);
     }
@@ -516,9 +510,9 @@ void DisplayService::testLines() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 5000; i++) {
-        int x = __rand() % _maxX;
-        int y1 = __rand() % _maxY;
-        int y2 = __rand() % _maxY;
+        int x = Math::rand() % _maxX;
+        int y1 = Math::rand() % _maxY;
+        int y2 = Math::rand() % _maxY;
 
         Color c = __getRandomColor();
         _graphics->drawVLine(x, y1, y2, c);
@@ -534,9 +528,9 @@ void DisplayService::testLines() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 5000; i++) {
-        int x1 = __rand() % _maxX;
-        int x2 = __rand() % _maxY;
-        int y = __rand() % _maxY;
+        int x1 = Math::rand() % _maxX;
+        int x2 = Math::rand() % _maxY;
+        int y = Math::rand() % _maxY;
 
         Color c = __getRandomColor();
         _graphics->drawHLine(x1, x2, y, c);
@@ -552,10 +546,10 @@ void DisplayService::testLines() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 5000; i++) {
-        int x1 = __rand() % _maxX;
-        int y1 = __rand() % _maxY;
-        int x2 = __rand() % _maxX;
-        int y2 = __rand() % _maxY;
+        int x1 = Math::rand() % _maxX;
+        int y1 = Math::rand() % _maxY;
+        int x2 = Math::rand() % _maxX;
+        int y2 = Math::rand() % _maxY;
 
         Color c = __getRandomColor();
         _graphics->drawLine(x1, y1, x2, y2, c);
@@ -598,10 +592,10 @@ void DisplayService::testRectangles() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
-        int x1 = __rand() % _maxX;
-        int y1 = __rand() % _maxY;
-        int x2 = x1 + __rand() % 150;
-        int y2 = y1 + __rand() % 150;
+        int x1 = Math::rand() % _maxX;
+        int y1 = Math::rand() % _maxY;
+        int x2 = x1 + Math::rand() % 150;
+        int y2 = y1 + Math::rand() % 150;
 
         Color c = __getRandomColor();
         _graphics->drawRectangle(x1, y1, x2, y2, c);
@@ -617,10 +611,10 @@ void DisplayService::testRectangles() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
-        int x1 = __rand() % _maxX;
-        int y1 = __rand() % _maxY;
-        int x2 = x1 + __rand() % 150;
-        int y2 = y1 + __rand() % 150;
+        int x1 = Math::rand() % _maxX;
+        int y1 = Math::rand() % _maxY;
+        int x2 = x1 + Math::rand() % 150;
+        int y2 = y1 + Math::rand() % 150;
 
         Color c = __getRandomColor();
         _graphics->fillRectangle(x1, y1, x2, y2, c);
@@ -645,10 +639,10 @@ void DisplayService::testEllipses() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
-        int cx = __rand() % _maxX;
-        int cy = __rand() % _maxY;
-        int rx = (__rand() % 60) + 3;
-        int ry = (__rand() % 60) + 3;
+        int cx = Math::rand() % _maxX;
+        int cy = Math::rand() % _maxY;
+        int rx = (Math::rand() % 60) + 3;
+        int ry = (Math::rand() % 60) + 3;
 
         Color c = __getRandomColor();
         _graphics->drawEllipse(cx - rx, cy - ry, cx + rx, cy + ry, c);
@@ -664,10 +658,10 @@ void DisplayService::testEllipses() {
     _graphics->setClip(8, 28, _maxX - 11, _maxY - 11);
     ticks = Ticks::now();
     for (int i = 0; i < 1000; i++) {
-        int cx = __rand() % _maxX;
-        int cy = __rand() % _maxY;
-        int rx = (__rand() % 60) + 3;
-        int ry = (__rand() % 60) + 3;
+        int cx = Math::rand() % _maxX;
+        int cy = Math::rand() % _maxY;
+        int rx = (Math::rand() % 60) + 3;
+        int ry = (Math::rand() % 60) + 3;
 
         Color c = __getRandomColor();
        	_graphics->fillEllipse(cx - rx, cy - ry, cx + rx, cy + ry, c);
@@ -724,8 +718,7 @@ void DisplayService::testPolygons() {
 }
 
 
-extern "C" const unsigned char bitmap1[];
-
+extern "C" const unsigned char *bitmap1;
 
 /// ----------------------------------------------------------------------
 /// \brief    Test de bitmaps

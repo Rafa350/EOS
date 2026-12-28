@@ -1,7 +1,6 @@
 module;
 
-
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 
 
 export module Eos.Hardware.DMA:Templates;

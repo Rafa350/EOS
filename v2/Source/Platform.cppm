@@ -1,9 +1,9 @@
 module;
 
-#include "eos.h"
+#include "Platform.h"
 
 #ifndef EOS_PLATFORM_ID
-    #error "Undefined EOS_PLATFOTM_ID."
+    #error "Undefined EOS_PLATFORM_ID."
 #endif
 
 
@@ -81,7 +81,7 @@ namespace eos {
 
     export using Platform = internal::PlatformTraitsX<PlatformID::EOS_PLATFORM_ID>;
 
-    export consteval bool platformCheck(
+    export consteval bool platformMatch(
         const char *s) {
 
         const char *p = Platform::deviceName;

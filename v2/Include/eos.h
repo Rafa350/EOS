@@ -5,9 +5,9 @@
 
 // Environment detection includes
 //
-#include "eosVersion.h"
-#include "eosToolchain.h"
-#include "eosPlatform.h"
+#include "Version.h"
+#include "Toolchain.h"
+#include "Platform.h"
 
 
 #if EOS_TOOLCHAIN_DETECTED != 1

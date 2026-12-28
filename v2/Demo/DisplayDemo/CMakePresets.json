@@ -21,8 +21,7 @@
             "hidden": true,
             "cacheVariables": {
                 "EOS_PLATFORM_NAME": "STM32F429ZI",
-                "EOS_PLATFORM_ID": "STM32_F429_ZI",
-                "EOS_TOOLCHAIN_ID": "gcc"
+                "EOS_TOOLCHAIN_NAME": "gcc"
             }
         },
         {

@@ -66,19 +66,6 @@ void DisplayDriver_ILI9341LTDC::disable() {
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Selecciona la orientacio.
-/// @param    orientation: L'orientacio a seleccionar.
-///
-/*
-void DisplayDriver_ILI9341LTDC::setOrientation(
-	DisplayOrientation orientation) {
-
-	_frameBuffer->setOrientation(orientation);
-}
-*/
-
-
-/// ---------------------------------------------------------------------------
 /// @brief    Borra la pantalla.
 /// @param    color: Color de borrat.
 ///
@@ -94,7 +81,7 @@ void DisplayDriver_ILI9341LTDC::clear(
 /// @param    x: Coordinada x.
 /// @param    y: Coordinada x.
 /// @param    color: Color.
-/// \remarks  Si esta fora de limits no dibuixa res.
+/// @remarks  Si esta fora de limits no dibuixa res.
 ///
 void DisplayDriver_ILI9341LTDC::setPixel(
 	Int16 x,
@@ -111,7 +98,7 @@ void DisplayDriver_ILI9341LTDC::setPixel(
 /// @param    y: Coordinada y.
 /// @param    length: Longitut de la linia.
 /// @param    color: Color.
-/// \remarks  Si esta fora de limits no dibuixa res.
+/// @remarks  Si esta fora de limits no dibuixa res.
 ///
 void DisplayDriver_ILI9341LTDC::setHPixels(
 	Int16 x,
@@ -129,7 +116,7 @@ void DisplayDriver_ILI9341LTDC::setHPixels(
 /// @param    y: Coordinada y.
 /// @param    length: Longitut de la linia.
 /// @param    color: Color.
-/// \remarks  Si esta fora de limits no dibuixa res.
+/// @remarks  Si esta fora de limits no dibuixa res.
 ///
 void DisplayDriver_ILI9341LTDC::setVPixels(
 	Int16 x,
@@ -206,7 +193,7 @@ void DisplayDriver_ILI9341LTDC::setPixels(
 
 /// ---------------------------------------------------------------------------
 /// @brief    Refresca la pantalla
-/// \remarks  La funcio no fa res, ja que el controlador LTDC, fa la
+/// @remarks  La funcio no fa res, ja que el controlador LTDC, fa la
 ///           transferencia de dades a la pantalla de forma continua
 ///           i automatica.
 ///

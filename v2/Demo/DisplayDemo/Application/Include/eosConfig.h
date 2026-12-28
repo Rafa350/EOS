@@ -2,7 +2,8 @@
 #ifndef __eosConfig__
 #define __eosConfig__
 
-
+//#define HARDWARE_STM32F429I_DISC1
+#define BUILD_ILI9341_LTDC
 #if defined(HARDWARE_STM32F429I_DISC1)
 
     #define USE_LED1
@@ -42,6 +43,7 @@
 #endif
 
 
+#define FONT_USE_5x7practical12pt
 #define FONT_USE_Consolas8pt
 #define FONT_USE_Consolas10pt
 #define FONT_USE_Consolas12pt

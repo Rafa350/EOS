@@ -1,17 +1,17 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-		eosBrush.cpp
+		Brush.cppm
 		eosCanvas.cpp
-		eosColor.cpp
-		eosColorDefinitions.cpp
+		Color.cppm
+		ColorDefinitions.cppm
 		eosConsole.cpp
 		eosGraphics.cpp
-		eosFont.cpp
-		eosPen.cpp
-		eosPoint.cpp
-		eosRect.cpp
-		eosSize.cpp
-		eosTransformation.cpp
+		Font.cppm
+		Pen.cppm
+		Point.cppm
+		Rect.cppm
+		Size.cppm
+		Transformation.cppm
 	PUBLIC
 		eosCanvas_Core.cpp
 		eosCanvas_Bitmap.cpp

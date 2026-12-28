@@ -15,7 +15,10 @@
 	#include "stm32f1xx.h"
 
 #elif defined(EOS_PLATFORM_STM32F4)
-    #if defined(EOS_PLATFORM_STM32F429)
+	#if !defined(STM32F4)
+		#define STM32F4
+	#endif
+    #if !defined(EOS_PLATFORM_STM32F429)
         #define STM32F429xx
     #endif
     #include "stm32f4xx.h"

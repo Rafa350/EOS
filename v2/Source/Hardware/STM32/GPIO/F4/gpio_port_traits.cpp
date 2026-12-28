@@ -1,7 +1,7 @@
 module;
 
 
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 #include <cstddef>
 
 
@@ -14,7 +14,7 @@ import Eos.Hardware.GPIO.__PLATFORM_TRAITS;
 import Eos.Hardware.GPIO.__TYPES;
 
 
-static_assert(eos::platformCheck("STM32F4xxxx"));
+static_assert(eos::platformMatch("STM32F4xxxx"));
 
 
 namespace eos::hardware::gpio::internal {

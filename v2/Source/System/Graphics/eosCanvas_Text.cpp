@@ -14,7 +14,6 @@ import Eos.Types;
 using namespace eos;
 
 
-static constexpr Color defaultBackground = Colors::transparent;
 static constexpr Color defaultForeground = Colors::black;
 
 
@@ -26,7 +25,6 @@ Text::Text():
 	_text {nullptr},
 	_textLength {0},
 	_font {Font()},
-	//_background(defaultBackground)),
 	_foreground {Brush(defaultForeground)},
 	_horizontalAlign {HorizontalAlign::center},
 	_verticalAlign {VerticalAlign::middle},
@@ -47,7 +45,6 @@ Text::Text(
 	_text {nullptr},
 	_textLength {0},
 	_font {font},
-	//_background(Brush(defaultBackground)),
 	_foreground {Brush(defaultForeground)},
 	_horizontalAlign {align},
 	_verticalAlign {VerticalAlign::middle},
@@ -72,7 +69,6 @@ Text::Text(
 	_text {text},
 	_textLength {(textLength == Math::maxU32) ? strlen(text) : textLength},
 	_font {font},
-	//_background {Brush(defaultBackground)},
 	_foreground {Brush(defaultForeground)},
 	_horizontalAlign {align},
 	_verticalAlign {VerticalAlign::middle} {

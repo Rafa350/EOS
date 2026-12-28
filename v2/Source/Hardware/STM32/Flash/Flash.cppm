@@ -1,6 +1,6 @@
 module;
 
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 
 
 export module Eos.Hardware.Flash;
@@ -11,7 +11,7 @@ import Eos.Platform;
 import Eos.Types;
 
 
-namespace eos::hardware::flash::internal {
+namespace eos::hardware::flash {
 
     // ---------------------------------
     // Traits depenents de la plataforma
@@ -23,19 +23,19 @@ namespace eos::hardware::flash::internal {
 
 
     template <PlatformID platformId_>
-    struct PlatformTraitsX;
+    struct FlashTraitsX;
 
     template <>
-    struct PlatformTraitsX<PlatformID::STM32_F429_ZI> {
+    struct FlashTraitsX<PlatformID::STM32_F429_ZI> {
         using Latency = Latency_F4xx;
     };
 
     template <>
-    struct PlatformTraitsX<PlatformID::STM32_G0B1_RE> {
+    struct FlashTraitsX<PlatformID::STM32_G0B1_RE> {
         using Latency = Latency_G0xx;
     };
 
-    using PlatformTraits = PlatformTraitsX<Platform::id>;
+    using FlashTraits = FlashTraitsX<Platform::id>;
 }
 
 
@@ -43,7 +43,7 @@ export namespace eos::hardware::flash {
 
     class Flash final: private StaticClass<Flash> {
         public:
-            using Latency = internal::PlatformTraits::Latency;
+            using Latency = FlashTraits::Latency;
 
             static void setLatency(Latency latency);
             [[nodiscard]] static Latency getLatency();

@@ -1,6 +1,6 @@
 module;
 
-#include "hardware.h"
+#include "Hardware/Hardware.h"
 #include <cstddef>
 
 
@@ -12,7 +12,7 @@ import Eos.Platform;
 import Eos.Types;
 
 
-static_assert(eos::platformCheck("STM32F4xxxx"));
+static_assert(eos::platformMatch("STM32F4xxxx"));
 
 
 export namespace eos::hardware::spi::internal {

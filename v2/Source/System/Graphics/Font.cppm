@@ -1,5 +1,6 @@
 module;
 
+#include "eos.h"
 #include <string.h>
 
 
@@ -268,43 +269,43 @@ Int16 Font::getCharAdvance(
 
 
 #ifdef FONT_USE_Arial14pt
-    const unsigned char *fontArial14pt;
+    extern "C++" const unsigned char *fontArial14pt;
 #endif
 #ifdef FONT_USE_Arial18pt
-    const unsigned char *fontArial18pt;
+    extern "C++" const unsigned char *fontArial18pt;
 #endif
 #ifdef FONT_USE_Arial24pt
-    const unsigned char *fontArial24pt;
+    extern "C++" const unsigned char *fontArial24pt;
 #endif
 #ifdef FONT_USE_Consolas8pt
-    const unsigned char *fontConsolas8pt;
+    extern "C++" const unsigned char *fontConsolas8pt;
 #endif
 #ifdef FONT_USE_Consolas10pt
-    const unsigned char *fontConsolas10pt;
+    extern "C++" const unsigned char *fontConsolas10pt;
 #endif
 #ifdef FONT_USE_Consolas12pt
-    const unsigned char *fontConsolas12pt;
+    extern "C++" const unsigned char *fontConsolas12pt;
 #endif
 #ifdef FONT_USE_Consolas14pt
-    const unsigned char *fontConsolas14pt;
+    extern "C++" const unsigned char *fontConsolas14pt;
 #endif
 #ifdef FONT_USE_Consolas18pt
-    const unsigned char *fontConsolas18pt;
+    extern "C++" const unsigned char *fontConsolas18pt;
 #endif
 #ifdef FONT_USE_Consolas24pt
-    const unsigned char *fontConsolas24pt;
+    extern "C++" const unsigned char *fontConsolas24pt;
 #endif
 #ifdef FONT_USE_Tahoma10pt
-    const unsigned char *fontTahoma10pt;
+    extern "C++" const unsigned char *fontTahoma10pt;
 #endif
 #ifdef FONT_USE_Tahoma12pt
-    const unsigned char *fontTahoma12pt;
+    extern "C++" const unsigned char *fontTahoma12pt;
 #endif
 #ifdef FONT_USE_5x7practical12pt
     extern "C++" const unsigned char *font5x7practical12pt;
 #endif
 #ifdef FONT_USE_MicrosoftSansSerif18pt
-    const unsigned char *fontMicrosoftSansSerif18pt;
+    extern "C++" const unsigned char *fontMicrosoftSansSerif18pt;
 #endif
 
 

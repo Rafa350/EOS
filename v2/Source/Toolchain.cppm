@@ -1,6 +1,6 @@
 module;
 
-#include "eos.h"
+#include "Toolchain.h"
 
 #ifndef EOS_TOOLCHAIN_ID
     #error "Undefined EOS_TOOLCHAIN_ID"

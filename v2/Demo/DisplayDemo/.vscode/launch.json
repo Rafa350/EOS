@@ -13,6 +13,12 @@
 
             "cwd": "${workspaceFolder}",
             "executable": "${command:cmake.launchTargetPath}",
+            "preLaunchCommands": [
+                "set basenames-may-differ on",
+                "set substitute-path C:/Users/Rafael/Documents/Projectes/Embedded/EOS/v2/Source C:/Users/Rafael/Documents/Projectes/Embedded/EOS/v2/Demo/DisplayDemo/Libraries/EOS/Source",
+                "set substitute-path C:/Users/Rafael/Documents/Projectes/Embedded/EOS/v2/Include C:/Users/Rafael/Documents/Projectes/Embedded/EOS/v2/Demo/DisplayDemo/Libraries/EOS/Include",
+                "set substitute-path C:/Users/Rafael/Documents/Projectes/Embedded/EOS/v2/Libraries C:/Users/Rafael/Documents/Projectes/Embedded/EOS/v2/Demo/DisplayDemo/Libraries/EOS/Libraries",
+            ],
 
             "device": "STM32F429",
             "runToEntryPoint": "main",

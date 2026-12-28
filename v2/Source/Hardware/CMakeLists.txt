@@ -1,7 +1,7 @@
 target_sources(${TARGET_NAME}
     PUBLIC FILE_SET CXX_MODULES FILES
-        atomic.cpp
-        regs.cpp
+        atomic.cppm
+        regs.cppm
 )
 
 if(EOS_PLATFORM_NAME MATCHES "STM32")

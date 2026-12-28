@@ -1,4 +1,4 @@
-# Versiominima
+# Versio minima
 #
 cmake_minimum_required(VERSION 4.0)
 
@@ -25,12 +25,8 @@ set(LIB_DIR ${ROOT_DIR}/Libraries/EOS/Library/STM32F4)
 set(LNK_DIR ${ROOT_DIR}/Linker)
 
 
-# Opcions del EOS i de l'aplicacio
+# Parametres de compilacio especifics de la CPU
 #
-include("EosConfig")
-include("AppConfig")
-
-
 set(CPU_PARAMETERS
     -mthumb
     -mcpu=cortex-m4
@@ -39,10 +35,37 @@ set(CPU_PARAMETERS
 )
 
 
+# Target per empaquetar opcions de compilacio
+#
+add_library(cpu_component INTERFACE)
+target_compile_options(cpu_component INTERFACE
+    ${CPU_PARAMETERS}
+    $<$<CONFIG:Release>:-Os -g0>
+    $<$<CONFIG:Debug>:-Og -g3 -ggdb>
+    -ffunction-sections
+    -fdata-sections
+    -Wall
+    -Wno-switch
+    -fstack-usage
+)
+target_link_options(cpu_component INTERFACE
+    ${CPU_PARAMETERS}
+)
+
+
+# Opcions del EOS i de l'aplicacio
+#
+include("EosConfig")
+include("AppConfig")
+include("STM32_HAL")
+include("STM32F429I_Discovery")
+
+
 add_executable(${TARGET_NAME})
 
 add_subdirectory("Application")
 add_subdirectory("Libraries")
+
 
 target_compile_options(${TARGET_NAME} PRIVATE
     ${CPU_PARAMETERS}
@@ -67,10 +90,11 @@ target_compile_definitions(${TARGET_NAME} PRIVATE
     HARDWARE_STM32F429I_DISC1
     BUILD_ILI9341_SPI
     EOS_NO_INCLUDE_BOARD
+    STM32F4
+    STM32F429xx
     $<$<CONFIG:Debug>:EOS_DEBUG>
-    ${EOS_PLATFORM_NAME}
-    EOS_PLATFORM_ID=${EOS_PLATFORM_ID}
-    EOS_TOOLCHAIN_ID=${EOS_TOOLCHAIN_ID}
+    EOS_PLATFORM_${EOS_PLATFORM_NAME}
+    EOS_TOOLCHAIN_${EOS_TOOLCHAIN_NAME}
     EOS_COLOR_FORMAT=${EOS_COLOR_FORMAT}
 )
 
@@ -93,15 +117,21 @@ target_include_directories(${TARGET_NAME} PRIVATE
     Libraries/EOS/Include
     ${LIB_DIR}/CMSIS_DEVICE/Include
     ${LIB_DIR}/CMSIS_CORE/Include
-    ${LIB_DIR}/HAL/Inc
+    ${LIB_DIR}/BSP/STM32F429I-Discovery
     ${LIB_DIR}/FreeRTOS/Include
     ${LIB_DIR}/FreeRTOS/portable/GCC/ARM_CM4F
     ${LIB_DIR}/FreeRTOS/CMSIS_RTOS_V2
 )
-
 target_sources(${TARGET_NAME} PRIVATE
+    Application/Source/System/syscalls.c
+    Application/Source/System/sysmem.c
+    Application/Source/System/system_stm32f4xx.c
     ${LIB_DIR}/CMSIS_DEVICE/Source/Templates/gcc/startup_stm32f429xx.s
 )
+target_link_libraries(${TARGET_NAME} PUBLIC stm32hal_component)
+target_link_libraries(${TARGET_NAME} PUBLIC bsp_component)
+target_link_libraries(${TARGET_NAME} PUBLIC cpu_component)
+
 
 add_custom_command(TARGET ${PROJECT_NAME}
     POST_BUILD
