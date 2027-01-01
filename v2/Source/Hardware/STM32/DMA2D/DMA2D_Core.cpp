@@ -142,14 +142,14 @@ void DMA2DDevice::startCopy(
 	//
 	UInt32 fgpfccr = _dma2d->FGPFCCR;
 	fgpfccr &= ~(0b1111 << DMA2D_FGPFCCR_CM_Pos);
-	fgpfccr |= (UInt32(srcColorMode) & 0b1111) << DMA2D_FGPFCCR_CM_Pos;
+	fgpfccr |= (static_cast<UInt32>(srcColorMode) & 0b1111) << DMA2D_FGPFCCR_CM_Pos;
 	_dma2d->FGPFCCR = fgpfccr;
 
 	// Selecciona el format de color del desti
 	//
     UInt32 opfccr = _dma2d->OPFCCR;
     opfccr &= ~(0b111 << DMA2D_OPFCCR_CM_Pos);
-    opfccr |= (UInt32(colorMode) & 0b111) << DMA2D_OPFCCR_CM_Pos;
+    opfccr |= (static_cast<UInt32>(colorMode) & 0b111) << DMA2D_OPFCCR_CM_Pos;
 	// Aqui tambe Swap Blue/Red
 	// Aqui tambe Invert Alpha
 	_dma2d->OPFCCR = opfccr;

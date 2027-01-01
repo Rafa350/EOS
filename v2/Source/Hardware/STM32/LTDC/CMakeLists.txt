@@ -4,7 +4,8 @@ target_sources(${TARGET_NAME}
         LTDC_Types.cpp
         LTDC_LayerTraits.cpp
     PUBLIC
-        LTDC.cpp
+        LTDC_LTDCDevice.cpp
+        LTDC_LTDCLayerDevice.cpp
 )
 
 if(EOS_PLATFORM_NAME MATCHES "STM32F4")

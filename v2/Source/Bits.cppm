@@ -59,10 +59,10 @@ export namespace eos {
 using namespace eos;
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Activa els bits especificats en la mascara.
-/// \param    var: La variable.
-/// \param    mask: La mascara.
+/// ---------------------------------------------------------------------------
+/// @brief    Activa els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    mask: La mascara.
 ///
 template<IsUInt T_>
 void Bits::set(
@@ -73,10 +73,10 @@ void Bits::set(
 }
 
 
-/// ----------------------------------------------------------------------
-/// \brief    Activa els bits especificats en la mascara.
-/// \param    var: La variable.
-/// \param    mask: La mascara.
+/// ---------------------------------------------------------------------------
+/// @brief    Activa els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    mask: La mascara.
 ///
 template<IsUInt T_>
 void Bits::set(
@@ -87,6 +87,11 @@ void Bits::set(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    Desactiva els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    mask: La mascara.
+///
 template<IsUInt T_>
 void Bits::clear(
 	volatile T_ &var,
@@ -96,6 +101,11 @@ void Bits::clear(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    Desactiva els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    mask: La mascara.
+///
 template<IsUInt T_>
 void Bits::clear(
 	T_ &var,
@@ -105,6 +115,11 @@ void Bits::clear(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    inverteix els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    mask: La mascara.
+///
 template<IsUInt T_>
 void Bits::toggle(
 	volatile T_ &var,
@@ -114,6 +129,11 @@ void Bits::toggle(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    inverteix els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    mask: La mascara.
+///
 template<IsUInt T_>
 void Bits::toggle(
 	T_ &var,
@@ -123,6 +143,12 @@ void Bits::toggle(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    modifica els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    clearMask: La mascara de desactivacio.
+/// @param    setMask: La mascara d'activacio.
+///
 template<IsUInt T_>
 void Bits::modify(
 	volatile T_ &var,
@@ -136,6 +162,12 @@ void Bits::modify(
 }
 
 
+/// ---------------------------------------------------------------------------
+/// @brief    modifica els bits especificats en la mascara.
+/// @param    var: La variable.
+/// @param    clearMask: La mascara de desactivacio.
+/// @param    setMask: La mascara d'activacio.
+///
 template<IsUInt T_>
 void Bits::modify(
 	T_ &var,

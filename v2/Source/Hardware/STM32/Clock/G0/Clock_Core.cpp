@@ -82,36 +82,6 @@ bool Clock::selectSystemClock(
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Selecciona el divisor AHB
-/// @param 	  prescaler: El valor a asignar.
-///
-void Clock::setAHBPrescaler(
-	AHBPrescaler prescaler) {
-
-	auto CFGR = RCC->CFGR;
-	Bits::clear(CFGR, RCC_CFGR_HPRE_Msk);
-	if (prescaler != AHBPrescaler::div1)
-		Bits::set(CFGR, ((7 + (UInt32) prescaler) << RCC_CFGR_HPRE_Pos) & RCC_CFGR_HPRE_Msk);
-	RCC->CFGR = CFGR;
-}
-
-
-/// ---------------------------------------------------------------------------
-/// @brief    Selecciona el divisor APB
-/// @param 	  prescaler: El valor a asignar.
-///
-void Clock::setAPBPrescaler(
-	APBPrescaler prescaler) {
-
-	auto CFGR = RCC->CFGR;
-	Bits::clear(CFGR, RCC_CFGR_PPRE);
-	if (prescaler != APBPrescaler::div1)
-		Bits::set(CFGR, ((3 + (UInt32) prescaler) << RCC_CFGR_PPRE_Pos) & RCC_CFGR_PPRE_Msk);
-	RCC->CFGR = CFGR;
-}
-
-
-/// ---------------------------------------------------------------------------
 /// @brief    Obte la frequencia d'un rellotge.
 /// @param    clockID: Idenfificador del rellotge.
 /// @return   El valor en hertz. Zero en cas d'error.

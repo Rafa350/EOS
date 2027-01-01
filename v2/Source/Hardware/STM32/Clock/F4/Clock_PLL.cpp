@@ -79,22 +79,19 @@ bool Clock_PLL<PLL_Type::f4>::isPLLSAIEnabled() {
 
 
 /// ---------------------------------------------------------------------------
-/// @brief    Configura el PLL
+/// @brief    Configura el VCO dels PLL.
 /// @param    sorce: El rellotge.
-/// @param    multiplier: Factor de multiplicacio (N)
 /// @param    divider: Factor de divisio (M)
-/// @param    divP: Factor de divisio de la sortida P
-/// @param    divQ: Factor de divisio de la sortida Q
 /// @return   True si tot es correcte, false en cas contrari.
+/// @remarks  El disisor cal seleccionar un valor que doni una frequencia
+///           d'entrada al VCO de 1MHz a 2MHz.
+///           El PLL ha d'estar deshabilitat abans de cridar a aquest metode.
 ///
-bool Clock_PLL<PLL_Type::f4>::configurePLL(
+bool Clock_PLL<PLL_Type::f4>::configureVCO(
 	PLLsource source,
-	UInt32 multiplier,
-	UInt32 divider,
-	PLLPdivider divP,
-	PLLQdivider divQ) {
+	UInt32 divider) {
 
-	if (divider < 2 || divider > 63 || multiplier < 50 || multiplier > 432)
+	if ((divider < 2) || (divider > 63))
 		return false;
 
 	if (isPLLEnabled())
@@ -102,7 +99,7 @@ bool Clock_PLL<PLL_Type::f4>::configurePLL(
 
     auto PLLCFGR = RCC->PLLCFGR;
 
-    Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLSRC | RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN);
+    Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLSRC);
 	switch (source) {
 		case PLLsource::hsi:
             if (!Bits::isSet(RCC->CR, RCC_CR_HSION))
@@ -116,18 +113,60 @@ bool Clock_PLL<PLL_Type::f4>::configurePLL(
 			Bits::set(PLLCFGR, RCC_PLLCFGR_PLLSRC_HSE);
 			break;
 	}
+
+    Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLM);
 	Bits::set(PLLCFGR, (divider << RCC_PLLCFGR_PLLM_Pos) & RCC_PLLCFGR_PLLM_Msk);
+
+	RCC->PLLCFGR = PLLCFGR;
+
+	return true;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Configura el PLL
+/// @param    multiplier: Factor de multiplicacio (N)
+/// @param    divP: Factor de divisio de la sortida P
+/// @param    divQ: Factor de divisio de la sortida Q
+/// @param    divR: Factor de divisio de la sortida R
+/// @return   True si tot es correcte, false en cas contrari.
+/// @remarks  El PLL ha d'estar deshabilitat abans de cridar a aquest metode.
+///
+bool Clock_PLL<PLL_Type::f4>::configurePLL(
+	UInt32 multiplier,
+	PLLPdivider divP,
+	PLLQdivider divQ,
+	PLLRdivider divR) {
+
+	if ((multiplier < 50) || (multiplier > 432))
+		return false;
+
+	if (isPLLEnabled())
+		return false;
+
+    auto PLLCFGR = RCC->PLLCFGR;
+
+	// Configura el multiplicador N
+	//
+	Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLN_Msk);
 	Bits::set(PLLCFGR, (multiplier << RCC_PLLCFGR_PLLN_Pos) & RCC_PLLCFGR_PLLN_Msk);
 
 	// Configura el divisor P
 	//
-	Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLP);
-	Bits::set(PLLCFGR, ((UInt32) divP << RCC_PLLCFGR_PLLP_Pos) & RCC_PLLCFGR_PLLP_Msk);
+	Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLP_Msk);
+	Bits::set(PLLCFGR, (static_cast<UInt32>(divP) << RCC_PLLCFGR_PLLP_Pos) & RCC_PLLCFGR_PLLP_Msk);
 
 	// Configura el divisor Q
 	//
-	Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLQ);
-	Bits::set(PLLCFGR, ((2 + (UInt32) divQ) << RCC_PLLCFGR_PLLQ_Pos) & RCC_PLLCFGR_PLLQ_Msk);
+	Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLQ_Msk);
+	Bits::set(PLLCFGR, (static_cast<UInt32>(divQ) << RCC_PLLCFGR_PLLQ_Pos) & RCC_PLLCFGR_PLLQ_Msk);
+
+	// Configura el divisor R
+	//
+#ifdef RCC_PLLCFGPLLR
+	Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLR_Msk);
+	Bits::set(PLLCFGR, (static_cast<UInt32>(divR) << RCC_PLLCFGR_PLLR_Pos) & RCC_PLLCFGR_PLLR_Msk);
+#endif
 
 	RCC->PLLCFGR = PLLCFGR;
 
@@ -138,14 +177,17 @@ bool Clock_PLL<PLL_Type::f4>::configurePLL(
 /// ---------------------------------------------------------------------------
 /// @brief    Configura el PLLSAI
 /// @param    multiplier: Factor de multiplicacio (N)
+/// @param    divP: Factor de divisio de la sortida P
 /// @param    divQ: Factor de divisio de la sortida Q
 /// @param    divR: Factor de divisio de la sortida R
 /// @return   True si tot es correcte, false en cas contrari.
+/// @remarks  El PLL ha d'estar deshabilitat abans de cridar a aquest metode.
 ///
 bool Clock_PLL<PLL_Type::f4>::configurePLLSAI(
 	UInt32 multiplier,
-	PLLQdivider divQ,
-	PLLRdivider divR) {
+	PLLSAIPdivider divP,
+	PLLSAIQdivider divQ,
+	PLLSAIRdivider divR) {
 
 	if (multiplier < 50 || multiplier > 432)
 		return false;
@@ -155,20 +197,52 @@ bool Clock_PLL<PLL_Type::f4>::configurePLLSAI(
 
 	auto PLLSAICFGR = RCC->PLLSAICFGR;
 
-	Bits::clear(PLLSAICFGR, RCC_PLLSAICFGR_PLLSAIN);
+	// Configura el multiplicador N
+	//
+	Bits::clear(PLLSAICFGR, RCC_PLLSAICFGR_PLLSAIN_Msk);
 	Bits::set(PLLSAICFGR,  (multiplier << RCC_PLLSAICFGR_PLLSAIN_Pos) & RCC_PLLSAICFGR_PLLSAIN_Msk);
 
 	// Configura el divisor Q
 	//
-	Bits::clear(PLLSAICFGR, RCC_PLLSAICFGR_PLLSAIQ);
-	Bits::set(PLLSAICFGR, ((2 + (uint32_t) divQ) << RCC_PLLSAICFGR_PLLSAIQ_Pos) & RCC_PLLSAICFGR_PLLSAIQ_Msk);
+	Bits::clear(PLLSAICFGR, RCC_PLLSAICFGR_PLLSAIQ_Msk);
+	Bits::set(PLLSAICFGR, (static_cast<UInt32>(divQ) << RCC_PLLSAICFGR_PLLSAIQ_Pos) & RCC_PLLSAICFGR_PLLSAIQ_Msk);
 
 	// Configura el divisor R
 	//
-	Bits::clear(PLLSAICFGR, RCC_PLLSAICFGR_PLLSAIR);
-	Bits::set(PLLSAICFGR, ((2 + (uint32_t) divQ) << RCC_PLLSAICFGR_PLLSAIR_Pos) & RCC_PLLSAICFGR_PLLSAIR_Msk);
+	Bits::clear(PLLSAICFGR, RCC_PLLSAICFGR_PLLSAIR_Msk);
+	Bits::set(PLLSAICFGR, (static_cast<UInt32>(divR) << RCC_PLLSAICFGR_PLLSAIR_Pos) & RCC_PLLSAICFGR_PLLSAIR_Msk);
 
 	RCC->PLLSAICFGR = PLLSAICFGR;
+
+	return true;
+}
+
+
+/// ---------------------------------------------------------------------------
+/// @brief    Configura els post divisors de PLLSAI
+/// @param    divQ: Factor de divisio de la sortida Q
+/// @param    divR: Factor de divisio de la sortida R
+/// @return   True si tot es correcte, false en cas contrari.
+/// @remarks  El PLL ha d'estar deshabilitat abans de cridar a aquest metode.
+///
+bool Clock_PLL<PLL_Type::f4>::configurePLLSAIPostDividers(
+	PLLSAIQPostDivider divQ,
+	PLLSAIRPostDivider divR) {
+
+	if (isPLLSAIEnabled())
+		return false;
+
+	// Configura el post divisor Q
+	//
+	Bits::modify(RCC->DCKCFGR,
+		RCC_DCKCFGR_PLLSAIDIVQ_Msk,
+		(static_cast<UInt32>(divQ) << RCC_DCKCFGR_PLLSAIDIVQ_Pos) & RCC_DCKCFGR_PLLSAIDIVQ_Msk);
+
+	// Configura el post divisor R
+	//
+	Bits::modify(RCC->DCKCFGR,
+		RCC_DCKCFGR_PLLSAIDIVR_Msk,
+		(static_cast<UInt32>(divR) << RCC_DCKCFGR_PLLSAIDIVR_Pos) & RCC_DCKCFGR_PLLSAIDIVR_Msk);
 
 	return true;
 }

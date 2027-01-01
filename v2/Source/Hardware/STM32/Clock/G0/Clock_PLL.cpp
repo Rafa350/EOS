@@ -100,8 +100,8 @@ bool Clock_PLL<PLL_Type::g0>::configurePLL(
 	if (divP == PLLPdivider::disabled)
 		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLPEN);
 	else {
-		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLP);
-		Bits::set(PLLCFGR, ((1 + (uint32_t) divP) << RCC_PLLCFGR_PLLP_Pos) & RCC_PLLCFGR_PLLP);
+		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLP_Msk);
+		Bits::set(PLLCFGR, (static_cast<UInt32>(divP) << RCC_PLLCFGR_PLLP_Pos) & RCC_PLLCFGR_PLLP_Msk);
 		Bits::set(PLLCFGR, RCC_PLLCFGR_PLLPEN);
 	}
 
@@ -110,8 +110,8 @@ bool Clock_PLL<PLL_Type::g0>::configurePLL(
 	if (divQ == PLLQdivider::disabled)
 		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLQEN);
 	else {
-		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLQ);
-		Bits::set(PLLCFGR, ((1 + (uint32_t) divQ) << RCC_PLLCFGR_PLLQ_Pos) & RCC_PLLCFGR_PLLQ);
+		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLQ_Msk);
+		Bits::set(PLLCFGR, (static_cast<UInt32>(divQ) << RCC_PLLCFGR_PLLQ_Pos) & RCC_PLLCFGR_PLLQ_Msk);
 		Bits::set(PLLCFGR, RCC_PLLCFGR_PLLQEN);
 	}
 
@@ -120,8 +120,8 @@ bool Clock_PLL<PLL_Type::g0>::configurePLL(
 	if (divR == PLLRdivider::disabled)
 		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLREN);
 	else {
-		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLR);
-		Bits::set(PLLCFGR, ((1 + (uint32_t) divR) << RCC_PLLCFGR_PLLR_Pos) & RCC_PLLCFGR_PLLR);
+		Bits::clear(PLLCFGR, RCC_PLLCFGR_PLLR_Msk);
+		Bits::set(PLLCFGR, (static_cast<UInt32>(divR) << RCC_PLLCFGR_PLLR_Pos) & RCC_PLLCFGR_PLLR_Msk);
 		Bits::set(PLLCFGR, RCC_PLLCFGR_PLLREN);
 	}
 

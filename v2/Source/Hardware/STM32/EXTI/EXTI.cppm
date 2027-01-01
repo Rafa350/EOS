@@ -1,6 +1,6 @@
 module;
 
-#include "hardware.h"
+#include "hardware/Hardware.h"
 
 
 export module Eos.Hardware.EXTI;
